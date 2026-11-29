@@ -35,6 +35,14 @@ const wordmark = (ink, px) => `
     <div style="font-size:${px * 0.2}px;letter-spacing:${px * 0.115}px;color:${ink};margin-top:${px * 0.14}px;padding-left:${px * 0.04}px">ANDROID APP SWEEP</div>
   </div>`;
 
+// 英語版のロゴ文字（App 黒 + Sweep 赤、下に FOR ANDROID）
+const wordmarkEn = (ink, px) => `
+  <div style="line-height:1;white-space:nowrap">
+    <div style="font-size:${px}px;transform:skewX(-8deg);transform-origin:left bottom;letter-spacing:${px * -0.01}px">
+      <span style="color:${ink}">App </span><span style="color:${RED}">Sweep</span></div>
+    <div style="font-size:${px * 0.2}px;letter-spacing:${px * 0.12}px;color:${ink};margin-top:${px * 0.16}px;padding-left:${px * 0.04}px">FOR ANDROID</div>
+  </div>`;
+
 const logo = (ink, gap) => `<html>${fonts}<body style="background:transparent">
   <div id="x" style="display:inline-flex;align-items:center;gap:6px;padding:8px 20px 8px 4px">${mark(300, ink, gap)}${wordmark(ink, 190)}</div></body></html>`;
 const icon = `<html><body style="margin:0"><div id="x" style="width:512px;height:512px;background:#fff;display:flex;align-items:center;justify-content:center">
@@ -42,6 +50,12 @@ const icon = `<html><body style="margin:0"><div id="x" style="width:512px;height
 const feature = `<html>${fonts}<body><div id="x" style="width:1024px;height:500px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px">
   <div style="display:flex;align-items:center;gap:4px">${mark(220, BLACK, '#fff')}${wordmark(BLACK, 128)}<div style="width:30px"></div></div>
   <div style="font-size:44px;color:${BLACK};letter-spacing:3px">要らんアプリ<span style="color:${RED}">まとめて一掃</span></div>
+</div></body></html>`;
+
+// 英語の掲載情報用の横長画像
+const featureEn = `<html>${fonts}<body><div id="x" style="width:1024px;height:500px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:30px">
+  <div style="display:flex;align-items:center;gap:10px">${mark(220, BLACK, '#fff')}${wordmarkEn(BLACK, 120)}<div style="width:30px"></div></div>
+  <div style="font-size:44px;color:${BLACK};letter-spacing:1px">Apps you don't need? <span style="color:${RED}">Sweep them all.</span></div>
 </div></body></html>`;
 
 (async () => {
@@ -55,6 +69,7 @@ const feature = `<html>${fonts}<body><div id="x" style="width:1024px;height:500p
   };
   await shot(icon, `${store}/icon-512.png`);
   await shot(feature, `${store}/feature-graphic-1024x500.png`);
+  await shot(featureEn, `${store}/feature-graphic-1024x500-en.png`);
   if (site) {
     await shot(icon, `${site}/icon.png`, 0.5);
     await shot(logo(BLACK, '#fff'), `${site}/logo.png`, 1, true);
