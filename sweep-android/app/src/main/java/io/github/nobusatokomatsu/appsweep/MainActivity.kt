@@ -30,9 +30,10 @@ import com.google.android.gms.ads.AdView
 import com.google.android.gms.ads.MobileAds
 import java.util.concurrent.Executors
 
-const val PRIVACY_URL = "https://applications.sucks/privacy"
-
 class MainActivity : ComponentActivity() {
+
+    /** 画面の文言（スマホの言語が日本語以外なら英語） */
+    private val w = wordsFor()
 
     private val io = Executors.newSingleThreadExecutor()
 
@@ -101,7 +102,7 @@ class MainActivity : ComponentActivity() {
         }
 
         root.addView(TextView(this).apply {
-            text = "アプリ一掃"
+            text = w.appName
             textSize = 24f
             setTextColor(INK)
             setTypeface(Typeface.DEFAULT, Typeface.BOLD)
@@ -119,16 +120,16 @@ class MainActivity : ComponentActivity() {
 
         root.addView(chipRow(
             listOf(
-                Sort.UNUSED to "使っていない順",
-                Sort.NEW to "新しい順",
-                Sort.SIZE to "大きい順",
-                Sort.NAME to "名前順",
+                Sort.UNUSED to w.sortUnused,
+                Sort.NEW to w.sortNew,
+                Sort.SIZE to w.sortSize,
+                Sort.NAME to w.sortName,
             ).map { (s, label) ->
                 chip(label) { sort = s; render(); list.setSelection(0) }.also { sortChips[s] = it }
             }
         ))
 
-        resetChip = chip("すべて「残す」に戻す") { remove.clear(); render() }
+        resetChip = chip(w.resetAll) { remove.clear(); render() }
         root.addView(chipRow(listOf(resetChip)))
 
         list = ListView(this).apply {
@@ -148,7 +149,7 @@ class MainActivity : ComponentActivity() {
         root.addView(empty, LinearLayout.LayoutParams(-1, 0, 1f))
 
         root.addView(TextView(this).apply {
-            text = "はじめは全部「残す」です。いらないアプリだけ、タップしてチェックを外してください"
+            text = w.hint
             textSize = 12f
             setTextColor(SUB)
             gravity = Gravity.CENTER
@@ -166,7 +167,7 @@ class MainActivity : ComponentActivity() {
         root.addView(deleteButton, margins(dp(16), dp(8), dp(16), dp(4)))
 
         root.addView(TextView(this).apply {
-            text = "プライバシーポリシー"
+            text = w.privacyPolicy
             textSize = 12f
             setTextColor(SUB)
             gravity = Gravity.CENTER
@@ -221,13 +222,12 @@ class MainActivity : ComponentActivity() {
         background = roundRect(CARD, dp(14).toFloat(), dp(2), INK)
         setPadding(dp(14), dp(12), dp(14), dp(12))
         addView(TextView(context).apply {
-            text = "「使用状況へのアクセス」を許可すると、最後に使った日と、データを含めた容量が分かります。" +
-                "調べた内容は端末の外には送りません。"
+            text = w.bannerText
             textSize = 14f
             setTextColor(INK)
         })
         addView(TextView(context).apply {
-            text = "許可する（一覧から「アプリ一掃」を選ぶ）"
+            text = w.bannerAction
             textSize = 15f
             setTypeface(Typeface.DEFAULT, Typeface.BOLD)
             setTextColor(DANGER)
@@ -259,16 +259,16 @@ class MainActivity : ComponentActivity() {
         adapter.show(sortRows(rows, sort), now)
         for ((s, chip) in sortChips) chip.setChipOn(s == sort)
         // 使用状況の許可がないあいだは、最後に使った日が分からないので、入れた日の古い順になる
-        sortChips[Sort.UNUSED]?.text = if (loaded && !hasUsage) "追加が古い順" else "使っていない順"
+        sortChips[Sort.UNUSED]?.text = if (loaded && !hasUsage) w.sortUnusedNoUsage else w.sortUnused
         banner.visibility = if (loaded && !hasUsage) View.VISIBLE else View.GONE
 
         summary.text = when {
-            !loaded -> "調べています…"
-            remove.isEmpty() -> "入れたアプリ ${rows.size}個 ・ すべて残します"
-            else -> "入れたアプリ ${rows.size}個 ・ 残す ${rows.size - remove.size}個 ・ 削除 ${remove.size}個"
+            !loaded -> w.loading
+            remove.isEmpty() -> w.summaryAllKept(rows.size)
+            else -> w.summary(rows.size, rows.size - remove.size, remove.size)
         }
         val nothing = loaded && rows.isEmpty()
-        empty.text = if (loaded) "削除できるアプリはありません" else "調べています…"
+        empty.text = if (loaded) w.nothingToRemove else w.loading
         empty.visibility = if (!loaded || nothing) View.VISIBLE else View.GONE
         list.visibility = if (!loaded || nothing) View.GONE else View.VISIBLE
 
@@ -277,9 +277,9 @@ class MainActivity : ComponentActivity() {
         resetChip.isEnabled = picked.isNotEmpty()
         resetChip.alpha = if (picked.isEmpty()) 0.4f else 1f
         deleteButton.text = when {
-            !loaded -> "調べています…"
-            picked.isEmpty() -> "いらないアプリのチェックを外してください"
-            else -> "チェックを外した ${picked.size}個を削除（${sizeLabel(picked.sumOf { it.bytes })}）"
+            !loaded -> w.loading
+            picked.isEmpty() -> w.pickPrompt
+            else -> w.deleteButton(picked.size, sizeLabel(picked.sumOf { it.bytes }))
         }
         deleteButton.isEnabled = picked.isNotEmpty()
         deleteButton.background = roundRect(if (picked.isEmpty()) OFF else DANGER, dp(26).toFloat())
@@ -310,31 +310,24 @@ class MainActivity : ComponentActivity() {
     /** 許可の画面を開く前に、何を調べて何に使うのかを伝える */
     private fun openUsageSettings() {
         AlertDialog.Builder(this)
-            .setTitle("使用状況へのアクセスについて")
-            .setMessage(
-                "許可すると、このアプリは次の情報を読み取ります。\n\n" +
-                    "・各アプリを最後に使った日時\n" +
-                    "・各アプリが使っている容量（本体・データ・キャッシュ）\n\n" +
-                    "これらは、どのアプリを使っていないかを一覧に表示するためだけに使います。" +
-                    "これらの情報は端末の外には送信せず、保存もしません（通信は広告の表示のためだけに行います）。\n\n" +
-                    "次の画面で「アプリ一掃」を選び、許可をオンにしてください。許可しなくてもアプリは使えます。"
-            )
-            .setPositiveButton("設定を開く") { _, _ ->
+            .setTitle(w.usageTitle)
+            .setMessage(w.usageMessage)
+            .setPositiveButton(w.openSettings) { _, _ ->
                 try {
                     startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
                 } catch (e: Exception) {
-                    Toast.makeText(this, "設定 → アプリ → 特別なアプリアクセス → 使用状況へのアクセス から許可してください", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this, w.usageFallback, Toast.LENGTH_LONG).show()
                 }
             }
-            .setNegativeButton("許可しない", null)
+            .setNegativeButton(w.dontAllow, null)
             .show()
     }
 
     private fun openPrivacyPolicy() {
         try {
-            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY_URL)))
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(w.privacyUrl)))
         } catch (e: Exception) {
-            Toast.makeText(this, PRIVACY_URL, Toast.LENGTH_LONG).show()
+            Toast.makeText(this, w.privacyUrl, Toast.LENGTH_LONG).show()
         }
     }
 
@@ -358,7 +351,7 @@ class MainActivity : ComponentActivity() {
         if (picked.isEmpty()) return
 
         val names = TextView(this).apply {
-            text = picked.joinToString("\n") { "・${it.label}（${sizeLabel(it.bytes)}）" }
+            text = picked.joinToString("\n") { w.confirmItem(it.label, sizeLabel(it.bytes)) }
             textSize = 15f
             setTextColor(INK)
             setLineSpacing(dp(3).toFloat(), 1f)
@@ -374,7 +367,7 @@ class MainActivity : ComponentActivity() {
             addView(names)
         }
         val agree = CheckBox(this).apply {
-            text = "上の ${picked.size}個のアプリと、そのデータが消えることを確認しました"
+            text = w.confirmAgree(picked.size)
             textSize = 15f
             setTextColor(INK)
         }
@@ -382,15 +375,14 @@ class MainActivity : ComponentActivity() {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(22), dp(8), dp(22), 0)
             addView(TextView(context).apply {
-                text = "次のアプリを削除します。これ以外のアプリは残します。"
+                text = w.confirmLead
                 textSize = 14f
                 setTextColor(SUB)
                 setPadding(0, 0, 0, dp(8))
             })
             addView(scroll, LinearLayout.LayoutParams(-1, -2))
             addView(TextView(context).apply {
-                text = "削除すると元に戻せません。アプリの中のデータ（ログイン情報・保存した内容など）も消えます。" +
-                    "このあと Android の確認が 1個ずつ出ます。"
+                text = w.confirmWarning
                 textSize = 13f
                 setTextColor(DANGER)
                 setPadding(0, dp(10), 0, dp(4))
@@ -398,9 +390,9 @@ class MainActivity : ComponentActivity() {
             addView(agree)
         }
         val dialog = AlertDialog.Builder(this)
-            .setTitle("${picked.size}個のアプリを削除しますか？")
+            .setTitle(w.confirmTitle(picked.size))
             .setView(body)
-            .setPositiveButton("削除を始める") { _, _ ->
+            .setPositiveButton(w.startDelete) { _, _ ->
                 if (!agree.isChecked || current != null) return@setPositiveButton
                 queue.clear()
                 // 確認の画面に出したものだけを消す
@@ -410,7 +402,7 @@ class MainActivity : ComponentActivity() {
                 freed = 0
                 next()
             }
-            .setNegativeButton("やめる", null)
+            .setNegativeButton(w.cancel, null)
             .create()
         dialog.show()
         val start = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
@@ -451,9 +443,9 @@ class MainActivity : ComponentActivity() {
             skipped++
             if (queue.isNotEmpty()) {
                 AlertDialog.Builder(this)
-                    .setMessage("削除しませんでした。残り ${queue.size}個を続けますか？")
-                    .setPositiveButton("続ける") { _, _ -> next() }
-                    .setNegativeButton("ここでやめる") { _, _ -> finishRun() }
+                    .setMessage(w.skippedAsk(queue.size))
+                    .setPositiveButton(w.continueLabel) { _, _ -> next() }
+                    .setNegativeButton(w.stopHere) { _, _ -> finishRun() }
                     .setCancelable(false)
                     .show()
                 return
@@ -470,9 +462,9 @@ class MainActivity : ComponentActivity() {
         current = null
         queue.clear()
         val msg = when {
-            removed == 0 -> "削除したアプリはありません"
-            else -> "${removed}個を削除しました（約 ${sizeLabel(freed)} 空きました）" +
-                if (skipped > 0) "\n${skipped}個は削除しませんでした" else ""
+            removed == 0 -> w.removedNone
+            else -> w.removedDone(removed, sizeLabel(freed)) +
+                if (skipped > 0) "\n" + w.skippedNote(skipped) else ""
         }
         Toast.makeText(this, msg, Toast.LENGTH_LONG).show()
         reload()
@@ -505,12 +497,12 @@ class MainActivity : ComponentActivity() {
             h.name.text = row.label
             // 容量は必ず見えるよう先に書く（長いと後ろが省略されるため）
             // 新しい順では、入った日と使用の有無を 1 行で見せたいので、容量は出さない
-            h.sub.text = if (sort == Sort.NEW) usageLabel(row, now, hasUsage, newestFirst = true)
-            else "${sizeLabel(row.bytes)} ・ ${usageLabel(row, now, hasUsage)}"
+            h.sub.text = if (sort == Sort.NEW) usageLabel(row, now, hasUsage, newestFirst = true, w = w)
+            else sizeLabel(row.bytes) + w.sep + usageLabel(row, now, hasUsage, w = w)
             h.check.isChecked = kept
             // 使い回した行で、前のアプリのチェックの動きが残って見えないようにする
             h.check.jumpDrawablesToCurrentState()
-            h.mark.text = if (kept) "残す" else "削除"
+            h.mark.text = if (kept) w.keep else w.remove
             h.mark.setTextColor(if (kept) ACCENT else DANGER)
             view.setBackgroundColor(if (kept) 0 else 0xFFFDE3E3.toInt())
             return view

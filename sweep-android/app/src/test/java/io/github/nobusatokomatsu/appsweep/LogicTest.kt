@@ -55,6 +55,22 @@ class LogicTest {
         assertEquals("追加: 3日前 ・ 使用記録なし ・ Play 以外", usageLabel(side, now, true, newestFirst = true))
     }
 
+    @Test fun englishWording() {
+        assertEquals("today", ago(now - 1000, now, EN))
+        assertEquals("3d ago", ago(daysAgo(3), now, EN))
+        assertEquals("~3mo ago", ago(daysAgo(100), now, EN))
+        assertEquals("Last used 2d ago", usageLabel(recent, now, true, w = EN))
+        assertEquals("Never used · Added 3d ago", usageLabel(neverNew, now, true, w = EN))
+        assertEquals("Added 3d ago · Never used · Not from Play", usageLabel(neverNew.copy(source = Source.OTHER), now, true, newestFirst = true, w = EN))
+        assertEquals("Delete 3 unticked (2.0 GB)", EN.deleteButton(3, sizeLabel(2_000_000_000)))
+    }
+
+    @Test fun picksLanguageFromLocale() {
+        assertEquals(JA, wordsFor(java.util.Locale.JAPAN))
+        assertEquals(EN, wordsFor(java.util.Locale.US))
+        assertEquals(EN, wordsFor(java.util.Locale.KOREA))
+    }
+
     @Test fun sizeWording() {
         assertEquals("1 KB", sizeLabel(10))
         assertEquals("5 MB", sizeLabel(5_000_000))

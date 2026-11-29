@@ -34,14 +34,14 @@ fun sortRows(rows: List<AppRow>, sort: Sort): List<AppRow> = when (sort) {
 }
 
 /** 「3日前」「約2か月前」のような言い方 */
-fun ago(t: Long, now: Long): String {
+fun ago(t: Long, now: Long, w: Words = JA): String {
     val d = ((now - t) / DAY_MS).coerceAtLeast(0)
     return when {
-        d == 0L -> "今日"
-        d == 1L -> "昨日"
-        d < 30 -> "${d}日前"
-        d < 365 -> "約${d / 30}か月前"
-        else -> "約${d / 365}年前"
+        d == 0L -> w.today
+        d == 1L -> w.yesterday
+        d < 30 -> w.daysAgo(d)
+        d < 365 -> w.monthsAgo(d / 30)
+        else -> w.yearsAgo(d / 365)
     }
 }
 
@@ -49,22 +49,22 @@ fun ago(t: Long, now: Long): String {
  * 一覧の 2 行目に出す説明。newestFirst（新しい順）のときは、入った日を先に、必ず出す。
  * Google Play 以外から入ったアプリには、その旨を付ける（入れた覚えのないアプリを見つけやすくするため）
  */
-fun usageLabel(row: AppRow, now: Long, hasUsage: Boolean, newestFirst: Boolean = false): String {
-    val added = "追加: ${ago(row.installed, now)}"
+fun usageLabel(row: AppRow, now: Long, hasUsage: Boolean, newestFirst: Boolean = false, w: Words = JA): String {
+    val added = w.added(ago(row.installed, now, w))
     val used = when {
-        row.lastUsed > 0 -> "最後に使用: ${ago(row.lastUsed, now)}"
-        hasUsage -> "使用記録なし"
+        row.lastUsed > 0 -> w.lastUsed(ago(row.lastUsed, now, w))
+        hasUsage -> w.noUsage
         else -> null
     }
     val base = when {
         used == null -> added
         // 1 行に収まるよう、こちらでは「最後に」を省く
-        newestFirst && row.lastUsed > 0 -> "$added ・ 使用: ${ago(row.lastUsed, now)}"
-        newestFirst -> "$added ・ $used"
+        newestFirst && row.lastUsed > 0 -> added + w.sep + w.usedShort(ago(row.lastUsed, now, w))
+        newestFirst -> added + w.sep + used
         row.lastUsed > 0 -> used
-        else -> "$used ・ $added"
+        else -> used + w.sep + added
     }
-    return if (row.source == Source.OTHER) "$base ・ Play 以外" else base
+    return if (row.source == Source.OTHER) base + w.sep + w.notFromPlay else base
 }
 
 fun sizeLabel(bytes: Long): String = when {
