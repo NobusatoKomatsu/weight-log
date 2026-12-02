@@ -78,8 +78,8 @@
   <h1>Apps you don't need? <em>Sweep them all.</em></h1>
   <p class="name">App Sweep for Android</p>
   <p class="lead">Everything stays unless you untick it. Review the list, then uninstall in one go.</p>
-  <div class="badges"><span class="badge">Android 9+</span><span class="badge">Free (with ads)</span><span class="badge">Coming soon to Google Play</span></div>
-  <p class="cta"><a href="#notify">Get notified at launch</a></p>
+  <div class="badges"><span class="badge">Android 9+</span><span class="badge">Free (with ads)</span><span class="badge">Available on Google Play</span></div>
+  <p class="cta"><a href="https://play.google.com/store/apps/details?id=sucks.applications.sweep&hl=en">Get it on Google Play</a></p>
 </section>
 
 <main>
@@ -91,41 +91,11 @@
   </div>
   <p class="caption">Screens are shown with sample apps. The app's interface is currently in Japanese.</p>
 
-  <h2 id="notify">Get notified at launch</h2>
+  <h2 id="get">Get it on Google Play</h2>
   <div class="notify">
-    <p>We'll send you one email when the app is released on Google Play.</p>
-    <form id="notify-form" action="https://docs.google.com/forms/d/e/1FAIpQLSciOSTma9WwSeFTe0XFL7fMwx3J8uFs-aB_sYAdsXCHyDMdTg/formResponse" method="post" target="_blank">
-      <input type="email" name="entry.764102026" required autocomplete="email" placeholder="Email address" aria-label="Email address">
-      <button type="submit">Notify me</button>
-    </form>
-    <p class="done" id="notify-done" hidden role="status">You're on the list. We'll email you at launch.</p>
-    <p class="small" id="notify-err" hidden role="alert" style="color:var(--accent)">Could not send. Please check your connection and try again.</p>
-    <p class="small">Your email address is used only for the launch notification and deleted afterwards. See the <a href="/en/privacy">Privacy Policy</a>.</p>
+    <p>Free to download from Google Play (Android 9+).</p>
+    <p class="cta" style="margin:0"><a href="https://play.google.com/store/apps/details?id=sucks.applications.sweep&hl=en">Get it on Google Play</a></p>
   </div>
-  <script>
-    // Google フォームへ直接送る（ページは移動しない）。スクリプトが使えない環境では、フォームがそのまま別タブで送信する
-    (function () {
-      var form = document.getElementById('notify-form');
-      form.addEventListener('submit', function (e) {
-        e.preventDefault();
-        var button = form.querySelector('button'), label = button.textContent;
-        var err = document.getElementById('notify-err');
-        err.hidden = true;
-        button.disabled = true;
-        button.textContent = 'Sending…';
-        fetch(form.action, { method: 'POST', mode: 'no-cors', body: new URLSearchParams(new FormData(form)) })
-          .then(function () {
-            form.hidden = true;
-            document.getElementById('notify-done').hidden = false;
-          })
-          .catch(function () {
-            err.hidden = false;
-            button.disabled = false;
-            button.textContent = label;
-          });
-      });
-    })();
-  </script>
 
   <h2>What it does</h2>
   <div class="grid">
