@@ -1,5 +1,5 @@
 // ストア用の画像を作り直す
-//   node render-graphics.js <出力先(store)> <画面の見本 4 枚のあるフォルダ> [太字フォント(woff2)のあるフォルダ]
+//   node render-graphics.js <出力先(store)> <画面の見本のフォルダ（中に ja/ と en/）> [太字フォント(woff2)のあるフォルダ]
 // フォントは @fontsource/noto-sans-jp の files フォルダを渡す（なければ端末のゴシック体で描く）
 // 画面の見本は、Robolectric + Roborazzi でサンプルのアプリを表示して描いたもの（1-list / 2-detail / 3-groups / 4-home-plan）
 const { chromium } = require('playwright');
@@ -43,13 +43,18 @@ const feature = (title, tagline) => `${fonts}<body><div style="width:1024px;heig
   await p.evaluate(() => document.fonts.ready);
   await p.screenshot({ path: `${store}/feature-graphic-1024x500-en.png` });
 
-  // スクリーンショット：横 1080 に縮め、下の広告の空きを切り落として 1080×2156（長い辺が短い辺の 2 倍以内）にする
+  // スクリーンショット：横 1080 に縮め、下の広告の空きを切り落として 1080×2156（長い辺が短い辺の 2 倍以内）にする。
+  // 見本のフォルダには ja/ と en/ があり、それぞれ screenshots/ と screenshots-en/ に出す
   if (shots) {
     await p.setViewportSize({ width: 1080, height: 2156 });
-    for (const name of ['1-list', '2-detail', '3-groups', '4-home-plan']) {
-      const data = fs.readFileSync(`${shots}/${name}.png`).toString('base64');
-      await p.setContent(`<body style="margin:0;overflow:hidden;background:#fff"><img src="data:image/png;base64,${data}" style="width:1080px;display:block"></body>`);
-      await p.screenshot({ path: `${store}/screenshots/${name}.png` });
+    for (const [lang, out] of [['ja', 'screenshots'], ['en', 'screenshots-en']]) {
+      if (!fs.existsSync(`${shots}/${lang}`)) continue;
+      fs.mkdirSync(`${store}/${out}`, { recursive: true });
+      for (const name of ['1-list', '2-detail', '3-groups', '4-home-plan']) {
+        const data = fs.readFileSync(`${shots}/${lang}/${name}.png`).toString('base64');
+        await p.setContent(`<body style="margin:0;overflow:hidden;background:#fff"><img src="data:image/png;base64,${data}" style="width:1080px;display:block"></body>`);
+        await p.screenshot({ path: `${store}/${out}/${name}.png` });
+      }
     }
   }
   await b.close();

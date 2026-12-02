@@ -12,7 +12,7 @@ Play Console に入れる文章と回答をまとめたものです。アプリ�
 | AAB | `main` に入ると CI がリリース `check` に `app-check.aab` を置く |
 | アイコン | `icon-512.png` |
 | フィーチャー グラフィック | `feature-graphic-1024x500.png`（英語は `-en`） |
-| スクリーンショット | `screenshots/` の 4 枚（1080×2156） |
+| スクリーンショット | `screenshots/` の 4 枚（1080×2156）。英語は `screenshots-en/` |
 
 画像は `render-graphics.js` で作り直せます。AI が作った画像なので、Play Console の「AI アセットの申告」でラベルを付けます。
 
@@ -127,6 +127,61 @@ Play Console に入れる文章と回答をまとめたものです。アプリ�
 | `4-home-plan.png` | ホーム画面の並べ方の案 |
 
 アプリの実際の画面を、サンプルのアプリで描いたものです（他社のアプリ名やアイコン、広告が写らないようにするため）。
+
+## 4.5 英語の掲載情報
+
+アプリは英語に対応しています（スマホの言語が日本語以外なら英語の画面）。Play Console の「ストアの掲載情報」→「翻訳を管理」→「独自の翻訳を追加」で「英語（アメリカ合衆国）– en-US」を足し、次を入れます。
+
+**アプリ名**
+```
+App Check: Apps by Colour
+```
+
+**簡単な説明**
+```
+Review installed apps in traffic-light colours. Spot unused or unknown ones.
+```
+
+**詳しい説明**
+```
+App Check reviews the apps on your phone and marks each one in a traffic-light colour.
+
+■ Three colours
+• Blue "Good to go": apps you used recently, and apps you marked as checked
+• Yellow "Is this OK?": apps with no usage record, apps unused for 30 days or more, and apps added since your last check
+• Red "Watch out!": apps that did not come from Google Play and have never been opened
+The reason for each colour is shown next to the app.
+
+■ Notice new arrivals
+• Each time you open App Check, it tells you which apps were added since your last check
+• Nothing slips in unnoticed
+
+■ Decide one by one
+• See when an app was installed and last used, its storage breakdown, and where it came from
+• Mark an app as checked if it's fine. Next time, only new apps stand out
+• Uninstall an app you don't need from its details screen (Android always asks you to confirm)
+
+■ Tidy by kind
+• Apps are grouped into 13 kinds such as games, maps and travel, and money
+• Compare apps of the same kind and drop the ones you don't use
+• Get a home screen plan: which apps to keep on the first page and how to group folders
+
+■ Privacy
+• Your app list and usage never leave your phone
+• No account needed
+
+Notes:
+- Colours are decided only from facts: install date, last use and source. App Check does not judge whether an app is safe.
+- Kinds are guessed from app names and can be wrong. You can change them.
+- Android does not let apps rearrange your home screen, so you move the icons yourself.
+- Showing the last-used date and exact size requires the "Usage access" permission. The app also works without it.
+- Uninstalled apps and their data cannot be restored.
+```
+
+- フィーチャー グラフィック：`feature-graphic-1024x500-en.png`
+- スクリーンショット：`screenshots-en/` の 4 枚（番号順）
+- アイコンは日本語と共通
+- 英語を足したら、「製品版」→「国 / 地域」で日本以外の国も追加できます
 
 ## 5. リリース
 

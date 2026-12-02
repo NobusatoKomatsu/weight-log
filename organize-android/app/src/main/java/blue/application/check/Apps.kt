@@ -92,8 +92,8 @@ fun loadApps(c: Context): Loaded {
 }
 
 /** 詳細画面に出す入手元の名前 */
-fun sourceLabel(c: Context, row: AppRow): String {
-    val installer = row.installer ?: return "不明（Google Play 以外）"
+fun sourceLabel(c: Context, row: AppRow, w: Words): String {
+    val installer = row.installer ?: return w.sourceUnknown
     if (row.fromPlay) return "Google Play"
     // 入れたアプリが見えないとき（一覧に出ない種類のアプリ）は、パッケージ名をそのまま出す
     val name = try {
@@ -101,7 +101,7 @@ fun sourceLabel(c: Context, row: AppRow): String {
     } catch (e: Exception) {
         installer
     }
-    return "$name（Google Play 以外）"
+    return w.sourceOther(name)
 }
 
 /** このアプリを入れたアプリ（Google Play なら com.android.vending）。分からなければ null */

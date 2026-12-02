@@ -30,13 +30,6 @@ const val IDLE_DAYS = 30
  */
 enum class Level { OK, NONE, ASK, BAD }
 
-fun Level.title(): String = when (this) {
-    Level.OK -> "使っていい"
-    Level.NONE -> "未点検"
-    Level.ASK -> "大丈夫？"
-    Level.BAD -> "アカンで！"
-}
-
 /** 結果と、そうなった理由（事実だけ。「危険」などの評価は書かない） */
 data class Verdict(val level: Level, val reasons: List<String>)
 
@@ -48,22 +41,22 @@ data class Verdict(val level: Level, val reasons: List<String>)
  * 使用状況の許可がない（hasUsage が false）と使用記録は分からないので、Play 以外かどうかと、増えたかどうかだけで見る。
  * どちらにも当たらないアプリは「使っていい」とは言えないので、未点検（NONE）にする
  */
-fun judge(row: AppRow, now: Long, hasUsage: Boolean, confirmed: Boolean, isNew: Boolean): Verdict {
-    if (confirmed) return Verdict(Level.OK, listOf("確認済み"))
+fun judge(row: AppRow, now: Long, hasUsage: Boolean, confirmed: Boolean, isNew: Boolean, w: Words = JA): Verdict {
+    if (confirmed) return Verdict(Level.OK, listOf(w.confirmed))
 
     val neverUsed = hasUsage && row.lastUsed == 0L
     val idleDays = if (row.lastUsed > 0) (now - row.lastUsed) / DAY_MS else 0
     val reasons = ArrayList<String>()
-    if (isNew) reasons += "前回の点検のあとに増えた"
-    if (!row.fromPlay && (neverUsed || !hasUsage)) reasons += "Play 以外から入った"
-    if (neverUsed) reasons += "使用記録なし"
-    if (hasUsage && idleDays >= IDLE_DAYS) reasons += "${IDLE_DAYS}日以上使っていない"
+    if (isNew) reasons += w.newSinceLast
+    if (!row.fromPlay && (neverUsed || !hasUsage)) reasons += w.notFromPlay
+    if (neverUsed) reasons += w.noUsage
+    if (hasUsage && idleDays >= IDLE_DAYS) reasons += w.idle(IDLE_DAYS)
 
     return when {
         !row.fromPlay && neverUsed -> Verdict(Level.BAD, reasons)
         reasons.isNotEmpty() -> Verdict(Level.ASK, reasons)
-        hasUsage -> Verdict(Level.OK, listOf("最近使っている"))
-        else -> Verdict(Level.NONE, listOf("使っているか分かりません（許可が必要）"))
+        hasUsage -> Verdict(Level.OK, listOf(w.recentlyUsed))
+        else -> Verdict(Level.NONE, listOf(w.unknownUsage))
     }
 }
 
@@ -92,39 +85,41 @@ fun newPackages(current: Collection<String>, seen: Set<String>?): Set<String> =
     if (seen == null) emptySet() else current.filterNot { it in seen }.toSet()
 
 /** 「3日前」「約2か月前」のような言い方 */
-fun ago(t: Long, now: Long): String {
+fun ago(t: Long, now: Long, w: Words = JA): String {
     val d = ((now - t) / DAY_MS).coerceAtLeast(0)
     return when {
-        d == 0L -> "今日"
-        d == 1L -> "昨日"
-        d < 30 -> "${d}日前"
-        d < 365 -> "約${d / 30}か月前"
-        else -> "約${d / 365}年前"
+        d == 0L -> w.today
+        d == 1L -> w.yesterday
+        d < 30 -> w.daysAgo(d)
+        d < 365 -> w.monthsAgo(d / 30)
+        else -> w.yearsAgo(d / 365)
     }
 }
 
 /** 一覧の 3 行目：入った日・最後に使った日・容量。「使用記録なし」は理由の行に出るので、ここには書かない */
-fun factsLabel(row: AppRow, now: Long): String {
+fun factsLabel(row: AppRow, now: Long, w: Words = JA): String {
     val parts = ArrayList<String>()
-    parts += "追加: ${ago(row.installed, now)}"
-    if (row.lastUsed > 0) parts += "使用: ${ago(row.lastUsed, now)}"
+    parts += w.added(ago(row.installed, now, w))
+    if (row.lastUsed > 0) parts += w.used(ago(row.lastUsed, now, w))
     parts += sizeLabel(row.bytes)
-    return parts.joinToString(" ・ ")
+    return parts.joinToString(w.sep)
 }
 
 fun sizeLabel(bytes: Long): String = when {
     bytes >= 1_000_000_000 -> String.format(Locale.ROOT, "%.1f GB", bytes / 1e9)
     bytes >= 1_000_000 -> "${bytes / 1_000_000} MB"
+    bytes <= 0 -> "0 KB"
     else -> "${(bytes / 1000).coerceAtLeast(1)} KB"
 }
 
 // ---------- 種類ごとの整理 ----------
 
 /** 同じような働きのアプリをまとめる種類。ホーム画面のフォルダ名にもそのまま使える名前にしている */
-enum class Group(val title: String) {
-    GAME("ゲーム"), SOCIAL("連絡・SNS"), VIDEO("動画"), MUSIC("音楽"), PHOTO("写真・カメラ"),
-    NEWS("ニュース・本"), MAP("地図・乗り物"), SHOPPING("買い物"), MONEY("お金"),
-    BROWSER("ブラウザ"), MAIL("メール"), WORK("仕事・道具"), OTHER("そのほか")
+enum class Group(val title: String, val titleEn: String) {
+    GAME("ゲーム", "Games"), SOCIAL("連絡・SNS", "Chat & social"), VIDEO("動画", "Video"), MUSIC("音楽", "Music"),
+    PHOTO("写真・カメラ", "Photos & camera"), NEWS("ニュース・本", "News & books"), MAP("地図・乗り物", "Maps & travel"),
+    SHOPPING("買い物", "Shopping"), MONEY("お金", "Money"), BROWSER("ブラウザ", "Browsers"), MAIL("メール", "Email"),
+    WORK("仕事・道具", "Work & tools"), OTHER("そのほか", "Other")
 }
 
 /** 名前に含まれていたら、その種類とみなす言葉（パッケージ名とアプリ名を小文字にして調べる） */

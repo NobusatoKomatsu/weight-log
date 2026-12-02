@@ -125,3 +125,28 @@ class GroupTest {
         assertEquals(setOf("a.old", "a.never"), plan.review.map { it.pkg }.toSet())
     }
 }
+
+class WordsTest {
+    private val now = 1_800_000_000_000L
+    private fun daysAgo(d: Int) = now - d * DAY_MS
+
+    @Test fun picksLanguageFromLocale() {
+        assertEquals("アプリ整理", wordsFor(java.util.Locale.JAPAN).appName)
+        assertEquals("App Check", wordsFor(java.util.Locale.US).appName)
+        assertEquals("App Check", wordsFor(java.util.Locale.FRANCE).appName)
+    }
+
+    @Test fun englishWording() {
+        val side = AppRow("p", "Dragon", 0, daysAgo(2), 50_000_000, installer = null)
+        assertEquals(Verdict(Level.BAD, listOf("Not from Google Play", "Never opened")), judge(side, now, true, false, false, EN))
+        assertEquals("Watch out!", EN.level(Level.BAD))
+        val used = AppRow("q", "Maps", daysAgo(40), daysAgo(400), 5_000_000)
+        assertEquals(listOf("Not used for 30+ days"), judge(used, now, true, false, false, EN).reasons)
+        assertEquals("Added about 1 year ago · Used about 1 month ago · 5 MB", factsLabel(used, now, EN))
+        assertEquals("about 2 months ago", ago(daysAgo(70), now, EN))
+        assertEquals("1 app added since your last check", EN.newBanner(1))
+        assertEquals("93 apps installed · 43 to check", EN.summary(93, 43))
+        assertEquals("Games", EN.group(Group.GAME))
+        assertEquals("ゲーム", JA.group(Group.GAME))
+    }
+}
