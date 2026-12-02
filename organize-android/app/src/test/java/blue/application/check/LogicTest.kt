@@ -40,8 +40,10 @@ class LogicTest {
     }
 
     @Test fun withoutUsageAccessOnlySourceAndNewCount() {
-        assertEquals(Verdict(Level.OK, emptyList()), j(neverPlay, hasUsage = false))
-        assertEquals(Verdict(Level.OK, emptyList()), j(idle, hasUsage = false))
+        // 使っているかどうか分からないので、「使っていい」ではなく未点検にする
+        assertEquals(Level.NONE, j(neverPlay, hasUsage = false).level)
+        assertEquals(Level.NONE, j(idle, hasUsage = false).level)
+        assertEquals(Level.OK, j(idle, hasUsage = false, confirmed = true).level)
         // 使用記録が分からないので、赤にはしない
         assertEquals(Verdict(Level.ASK, listOf("Play 以外から入った")), j(neverSide, hasUsage = false))
         assertEquals(Level.ASK, j(daily, hasUsage = false, isNew = true).level)

@@ -315,6 +315,8 @@ class MainActivity : ComponentActivity() {
 
         summary.text = when {
             !loaded -> "調べています…"
+            // 許可がないあいだは点検できていないので、「気になるものはありません」とは言わない
+            !hasUsage -> "あとから入ったアプリ ${rows.size}個 ・ 許可すると色分けして点検できます"
             count(Filter.BAD) + count(Filter.ASK) == 0 -> "あとから入ったアプリ ${rows.size}個 ・ 気になるものはありません"
             else -> "あとから入ったアプリ ${rows.size}個 ・ 確かめたいもの ${count(Filter.BAD) + count(Filter.ASK)}個"
         }

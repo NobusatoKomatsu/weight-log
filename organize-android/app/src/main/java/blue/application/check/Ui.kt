@@ -20,12 +20,14 @@ const val OFF = 0xFFBDBDBD.toInt()
 // 点検の結果ごとの色：使っていい＝水色、大丈夫？＝黄、アカンで！＝赤（背景と、その上の文字）
 fun Level.bg(): Int = when (this) {
     Level.OK -> 0xFFDDF1FB.toInt()
+    Level.NONE -> 0xFFECEFF1.toInt()
     Level.ASK -> 0xFFFFF1B8.toInt()
     Level.BAD -> 0xFFFFD9D6.toInt()
 }
 
 fun Level.ink(): Int = when (this) {
     Level.OK -> 0xFF0A5C8F.toInt()
+    Level.NONE -> 0xFF4A4F55.toInt()
     Level.ASK -> 0xFF7A5200.toInt()
     Level.BAD -> 0xFFB3100A.toInt()
 }

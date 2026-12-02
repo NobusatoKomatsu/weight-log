@@ -24,11 +24,15 @@ const val DAY_MS = 24L * 60 * 60 * 1000
 /** これ以上使っていないアプリは「大丈夫？」にする */
 const val IDLE_DAYS = 30
 
-/** 点検の結果。OK＝使っていい、ASK＝大丈夫？、BAD＝アカンで！ */
-enum class Level { OK, ASK, BAD }
+/**
+ * 点検の結果。OK＝使っていい、ASK＝大丈夫？、BAD＝アカンで！
+ * NONE＝未点検（使用状況の許可がなく、使っているかどうかが分からない）。並び順は、気になるものほど後ろ
+ */
+enum class Level { OK, NONE, ASK, BAD }
 
 fun Level.title(): String = when (this) {
     Level.OK -> "使っていい"
+    Level.NONE -> "未点検"
     Level.ASK -> "大丈夫？"
     Level.BAD -> "アカンで！"
 }
@@ -41,7 +45,8 @@ data class Verdict(val level: Level, val reasons: List<String>)
  * - 本人が「確認済み」にしたものは、ほかの条件に関係なく OK
  * - Google Play 以外から入っていて、使用記録がない → BAD
  * - 使用記録がない／30 日以上使っていない／前回の点検のあとに増えた → ASK
- * 使用状況の許可がない（hasUsage が false）と使用記録は分からないので、Play 以外かどうかと、増えたかどうかだけで見る
+ * 使用状況の許可がない（hasUsage が false）と使用記録は分からないので、Play 以外かどうかと、増えたかどうかだけで見る。
+ * どちらにも当たらないアプリは「使っていい」とは言えないので、未点検（NONE）にする
  */
 fun judge(row: AppRow, now: Long, hasUsage: Boolean, confirmed: Boolean, isNew: Boolean): Verdict {
     if (confirmed) return Verdict(Level.OK, listOf("確認済み"))
@@ -58,7 +63,7 @@ fun judge(row: AppRow, now: Long, hasUsage: Boolean, confirmed: Boolean, isNew: 
         !row.fromPlay && neverUsed -> Verdict(Level.BAD, reasons)
         reasons.isNotEmpty() -> Verdict(Level.ASK, reasons)
         hasUsage -> Verdict(Level.OK, listOf("最近使っている"))
-        else -> Verdict(Level.OK, emptyList())
+        else -> Verdict(Level.NONE, listOf("使っているか分かりません（許可が必要）"))
     }
 }
 
@@ -185,8 +190,8 @@ const val HOME_MAX = 12
 class HomePlan(val front: List<AppRow>, val folders: List<Pair<Group, List<AppRow>>>, val review: List<AppRow>)
 
 fun homePlan(items: List<Judged>, now: Long, groupFor: (AppRow) -> Group): HomePlan {
-    val review = items.filter { it.verdict.level != Level.OK }
-    val keep = items.filter { it.verdict.level == Level.OK }.map { it.row }
+    val review = items.filter { it.verdict.level == Level.ASK || it.verdict.level == Level.BAD }
+    val keep = (items - review.toSet()).map { it.row }
     val front = keep.filter { it.lastUsed > 0 && now - it.lastUsed < HOME_DAYS * DAY_MS }
         .sortedByDescending { it.lastUsed }.take(HOME_MAX)
     val rest = keep - front.toSet()
