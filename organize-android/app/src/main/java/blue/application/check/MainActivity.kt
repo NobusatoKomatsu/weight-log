@@ -32,11 +32,11 @@ import java.util.Date
 import java.util.Locale
 import java.util.concurrent.Executors
 
-const val PRIVACY_URL = "https://application.blue/privacy"
-
 class MainActivity : ComponentActivity() {
 
     private val io = Executors.newSingleThreadExecutor()
+    /** 画面の文言（スマホの言語が日本語なら日本語、それ以外は英語） */
+    private val w = wordsFor()
     private lateinit var store: Store
 
     private var rows: List<AppRow> = emptyList()
@@ -106,7 +106,7 @@ class MainActivity : ComponentActivity() {
         }
 
         root.addView(TextView(this).apply {
-            text = "アプリ整理"
+            text = w.appName
             textSize = 24f
             setTextColor(INK)
             setTypeface(Typeface.DEFAULT, Typeface.BOLD)
@@ -120,9 +120,8 @@ class MainActivity : ComponentActivity() {
         root.addView(summary)
 
         usageBanner = banner(
-            "「使用状況へのアクセス」を許可すると、最後に使った日と、データを含めた容量が分かり、" +
-                "使っていないアプリを見分けられます。調べた内容は端末の外には送りません。",
-            listOf("許可する（一覧から「アプリ整理」を選ぶ）" to { openUsageSettings() }),
+            w.usageBanner,
+            listOf(w.usageBannerAction to { openUsageSettings() }),
         )
         root.addView(usageBanner, margins(dp(16), 0, dp(16), dp(10)))
 
@@ -134,15 +133,15 @@ class MainActivity : ComponentActivity() {
         newBanner = banner(
             null,
             listOf(
-                "増えたアプリだけ見る" to { filter = Filter.NEW; render(); list.setSelection(0) },
-                "見たことにする" to { markAllSeen() },
+                w.seeNewOnly to { filter = Filter.NEW; render(); list.setSelection(0) },
+                w.markSeen to { markAllSeen() },
             ),
             head = newBannerText,
         )
         root.addView(newBanner, margins(dp(16), 0, dp(16), dp(10)))
 
-        checkTab = chip("気になる順に点検") { byGroup = false; render(); list.setSelection(0) }
-        groupTab = chip("種類ごとに整理") { byGroup = true; render(); list.setSelection(0) }
+        checkTab = chip(w.tabCheck) { byGroup = false; render(); list.setSelection(0) }
+        groupTab = chip(w.tabGroups) { byGroup = true; render(); list.setSelection(0) }
         root.addView(chipRow(listOf(checkTab, groupTab)))
 
         for (f in listOf(Filter.ALL, Filter.BAD, Filter.ASK, Filter.OK, Filter.NEW)) {
@@ -169,7 +168,7 @@ class MainActivity : ComponentActivity() {
         root.addView(empty, LinearLayout.LayoutParams(-1, 0, 1f))
 
         planButton = TextView(this).apply {
-            text = "ホーム画面の並べ方の案を見る"
+            text = w.showHomePlan
             textSize = 15f
             setTypeface(Typeface.DEFAULT, Typeface.BOLD)
             setTextColor(CARD)
@@ -188,12 +187,12 @@ class MainActivity : ComponentActivity() {
         }
         root.addView(hint)
         root.addView(TextView(this).apply {
-            text = "プライバシーポリシー"
+            text = w.privacyPolicy
             textSize = 12f
             setTextColor(SUB)
             gravity = Gravity.CENTER
             setPadding(dp(16), dp(6), dp(16), dp(10))
-            setOnClickListener { openUrl(PRIVACY_URL) }
+            setOnClickListener { openUrl(w.privacyUrl) }
         })
 
         addAdBanner(root)
@@ -282,7 +281,7 @@ class MainActivity : ComponentActivity() {
         val now = System.currentTimeMillis()
         judged = sortJudged(rows.map {
             val isNew = it.pkg in fresh
-            Judged(it, judge(it, now, hasUsage, it.pkg in confirmed, isNew), isNew)
+            Judged(it, judge(it, now, hasUsage, it.pkg in confirmed, isNew, w), isNew)
         })
         fun count(f: Filter) = judged.count { matches(it, f) }
         // 増えたアプリがなくなったら、その絞り込みのままにしない
@@ -293,16 +292,15 @@ class MainActivity : ComponentActivity() {
         checkTab.setChipOn(!byGroup)
         groupTab.setChipOn(byGroup)
         planButton.visibility = if (byGroup && loaded && rows.isNotEmpty()) View.VISIBLE else View.GONE
-        hint.text = if (byGroup) "種類はアプリの名前などからの推測で、外れることがあります（当たらないものは「そのほか」）。アプリをタップすると種類を変えられます"
-        else "アプリをタップすると、くわしい内容を見て「確認済み」にしたり、削除したりできます"
+        hint.text = if (byGroup) w.hintGroups else w.hintCheck
 
         for ((f, chip) in filterChips) {
             val name = when (f) {
-                Filter.ALL -> "すべて"
-                Filter.BAD -> Level.BAD.title()
-                Filter.ASK -> Level.ASK.title()
-                Filter.OK -> Level.OK.title()
-                Filter.NEW -> "増えた"
+                Filter.ALL -> w.filterAll
+                Filter.BAD -> w.level(Level.BAD)
+                Filter.ASK -> w.level(Level.ASK)
+                Filter.OK -> w.level(Level.OK)
+                Filter.NEW -> w.filterNew
             }
             chip.text = if (loaded) "$name ${count(f)}" else name
             chip.setChipOn(f == filter)
@@ -311,17 +309,19 @@ class MainActivity : ComponentActivity() {
 
         usageBanner.visibility = if (loaded && !hasUsage) View.VISIBLE else View.GONE
         newBanner.visibility = if (count(Filter.NEW) > 0) View.VISIBLE else View.GONE
-        newBannerText.text = "前回の点検から ${count(Filter.NEW)}個増えました"
+        newBannerText.text = w.newBanner(count(Filter.NEW))
 
         summary.text = when {
-            !loaded -> "調べています…"
-            count(Filter.BAD) + count(Filter.ASK) == 0 -> "あとから入ったアプリ ${rows.size}個 ・ 気になるものはありません"
-            else -> "あとから入ったアプリ ${rows.size}個 ・ 確かめたいもの ${count(Filter.BAD) + count(Filter.ASK)}個"
+            !loaded -> w.loading
+            // 許可がないあいだは点検できていないので、「気になるものはありません」とは言わない
+            !hasUsage -> w.summaryNoUsage(rows.size)
+            count(Filter.BAD) + count(Filter.ASK) == 0 -> w.summaryClear(rows.size)
+            else -> w.summary(rows.size, count(Filter.BAD) + count(Filter.ASK))
         }
         empty.text = when {
-            !loaded -> "調べています…"
-            rows.isEmpty() -> "あとから入ったアプリはありません"
-            else -> "あてはまるアプリはありません"
+            !loaded -> w.loading
+            rows.isEmpty() -> w.noApps
+            else -> w.noMatch
         }
         empty.visibility = if (shown.isEmpty()) View.VISIBLE else View.GONE
         list.visibility = if (shown.isEmpty()) View.GONE else View.VISIBLE
@@ -384,14 +384,14 @@ class MainActivity : ComponentActivity() {
     private fun pickGroup(row: AppRow) {
         val groups = Group.entries
         AlertDialog.Builder(this)
-            .setTitle("「${row.label}」の種類")
-            .setSingleChoiceItems(groups.map { it.title }.toTypedArray(), groups.indexOf(groupFor(row))) { d, which ->
+            .setTitle(w.pickGroupTitle(row.label))
+            .setSingleChoiceItems(groups.map { w.group(it) }.toTypedArray(), groups.indexOf(groupFor(row))) { d, which ->
                 groupOverrides = groupOverrides + (row.pkg to groups[which])
                 store.groups = groupOverrides
                 d.dismiss()
                 render()
             }
-            .setNegativeButton("やめる", null)
+            .setNegativeButton(w.cancel, null)
             .show()
     }
 
@@ -412,14 +412,14 @@ class MainActivity : ComponentActivity() {
                 background = roundRect(bg, dp(12).toFloat())
                 setPadding(dp(12), dp(10), dp(12), dp(10))
                 addView(TextView(context).apply {
-                    text = "$title（${apps.size}個）"
+                    text = w.planBlock(title, apps.size)
                     textSize = 15f
                     setTextColor(INK)
                     setTypeface(Typeface.DEFAULT, Typeface.BOLD)
                 })
                 if (note != null) addView(TextView(context).apply { text = note; textSize = 12f; setTextColor(SUB) })
                 addView(TextView(context).apply {
-                    text = apps.joinToString("、") { it.label }
+                    text = apps.joinToString(w.listSep) { it.label }
                     textSize = 14f
                     setTextColor(INK)
                     setPadding(0, dp(4), 0, 0)
@@ -427,42 +427,34 @@ class MainActivity : ComponentActivity() {
             }, margins(0, dp(8), 0, 0))
         }
         body.addView(TextView(this).apply {
-            text = "ホーム画面は、このアプリからは並べ替えられません。下の案を見ながら、アイコンを長押しして動かしてください。" +
-                "アイコンをほかのアイコンに重ねるとフォルダになります。"
+            text = w.planLead
             textSize = 13f
             setTextColor(SUB)
         })
-        block("1 枚目に置く", "この ${HOME_DAYS}日のうちに使ったアプリ", plan.front, Level.OK.bg())
-        for ((g, apps) in plan.folders) block("フォルダ「${g.title}」", null, apps, 0xFFF1F3F5.toInt())
-        block("並べる前に確かめる", "「大丈夫？」「アカンで！」のアプリ。いらなければ削除、使うなら「確認済み」に", plan.review, Level.ASK.bg())
+        block(w.planFront, w.planFrontNote(HOME_DAYS), plan.front, Level.OK.bg())
+        for ((g, apps) in plan.folders) block(w.planFolder(w.group(g)), null, apps, 0xFFF1F3F5.toInt())
+        block(w.planReview, w.planReviewNote, plan.review, Level.ASK.bg())
 
         AlertDialog.Builder(this)
-            .setTitle("ホーム画面の並べ方の案")
+            .setTitle(w.planTitle)
             .setView(ScrollView(this).apply { addView(body) })
-            .setPositiveButton("閉じる", null)
+            .setPositiveButton(w.close, null)
             .show()
     }
 
     /** 許可の画面を開く前に、何を調べて何に使うのかを伝える */
     private fun openUsageSettings() {
         AlertDialog.Builder(this)
-            .setTitle("使用状況へのアクセスについて")
-            .setMessage(
-                "許可すると、このアプリは次の情報を読み取ります。\n\n" +
-                    "・各アプリを最後に使った日時\n" +
-                    "・各アプリが使っている容量（本体・データ・キャッシュ）\n\n" +
-                    "これらは、使っていないアプリや覚えのないアプリを一覧で見分けるためだけに使います。" +
-                    "これらの情報は端末の外には送信しません（通信は広告の表示のためだけに行います）。\n\n" +
-                    "次の画面で「アプリ整理」を選び、許可をオンにしてください。許可しなくてもアプリは使えます。"
-            )
-            .setPositiveButton("設定を開く") { _, _ ->
+            .setTitle(w.usageTitle)
+            .setMessage(w.usageMessage)
+            .setPositiveButton(w.openSettings) { _, _ ->
                 try {
                     startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
                 } catch (e: Exception) {
-                    Toast.makeText(this, "設定 → アプリ → 特別なアプリアクセス → 使用状況へのアクセス から許可してください", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this, w.usageFallback, Toast.LENGTH_LONG).show()
                 }
             }
-            .setNegativeButton("許可しない", null)
+            .setNegativeButton(w.dontAllow, null)
             .show()
     }
 
@@ -479,8 +471,8 @@ class MainActivity : ComponentActivity() {
     private fun showDetail(j: Judged) {
         val row = j.row
         val now = System.currentTimeMillis()
-        val date = SimpleDateFormat("yyyy年M月d日", Locale.JAPAN)
-        fun day(t: Long) = "${date.format(Date(t))}（${ago(t, now)}）"
+        val date = SimpleDateFormat(w.dateFormat, Locale.getDefault())
+        fun day(t: Long) = w.dayWithAgo(date.format(Date(t)), ago(t, now, w))
 
         val body = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -498,7 +490,7 @@ class MainActivity : ComponentActivity() {
             }, LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = dp(14) })
         })
         body.addView(TextView(this).apply {
-            text = (listOf(j.verdict.level.title()) + j.verdict.reasons).joinToString(" ・ ")
+            text = (listOf(w.level(j.verdict.level)) + j.verdict.reasons).joinToString(w.sep)
             textSize = 14f
             setTypeface(Typeface.DEFAULT, Typeface.BOLD)
             setTextColor(j.verdict.level.ink())
@@ -512,25 +504,25 @@ class MainActivity : ComponentActivity() {
             addView(TextView(context).apply { text = name; textSize = 13f; setTextColor(SUB) }, LinearLayout.LayoutParams(dp(104), -2))
             addView(TextView(context).apply { text = value; textSize = 14f; setTextColor(INK) }, LinearLayout.LayoutParams(0, -2, 1f))
         })
-        fact("入った日", day(row.installed))
+        fact(w.factInstalled, day(row.installed))
         fact(
-            "最後に使った日", when {
+            w.factLastUsed, when {
                 row.lastUsed > 0 -> day(row.lastUsed)
-                hasUsage -> "使用記録なし"
-                else -> "分かりません（使用状況の許可が必要）"
+                hasUsage -> w.noUsage
+                else -> w.lastUsedUnknown
             }
         )
         fact(
-            "容量", if (hasUsage) "${sizeLabel(row.bytes)}（本体 ${sizeLabel(row.appBytes)} ・ データ ${sizeLabel(row.dataBytes)} ・ キャッシュ ${sizeLabel(row.cacheBytes)}）"
-            else "本体 ${sizeLabel(row.appBytes)}（データは使用状況の許可が必要）"
+            w.factSize, if (hasUsage) w.sizeBreakdown(sizeLabel(row.bytes), sizeLabel(row.appBytes), sizeLabel(row.dataBytes), sizeLabel(row.cacheBytes))
+            else w.sizeAppOnly(sizeLabel(row.appBytes))
         )
-        fact("入手元", sourceLabel(this, row))
-        fact("種類", groupFor(row).title)
-        fact("パッケージ名", row.pkg)
+        fact(w.factSource, sourceLabel(this, row, w))
+        fact(w.factGroup, w.group(groupFor(row)))
+        fact(w.factPackage, row.pkg)
 
         val dialog = AlertDialog.Builder(this)
             .setView(ScrollView(this).apply { addView(body) })
-            .setNegativeButton("閉じる", null)
+            .setNegativeButton(w.close, null)
             .create()
 
         fun action(label: String, color: Int, filled: Boolean = false, onClick: () -> Unit) = body.addView(TextView(this).apply {
@@ -545,18 +537,18 @@ class MainActivity : ComponentActivity() {
         }, margins(0, dp(10), 0, 0))
 
         val isConfirmed = row.pkg in confirmed
-        if (isConfirmed) action("「確認済み」を取り消す", ACCENT) { setConfirmed(row.pkg, false) }
-        else action("確認済みにする（使っていい）", ACCENT, filled = true) { setConfirmed(row.pkg, true) }
-        action("種類を変える（いま：${groupFor(row).title}）", INK) { pickGroup(row) }
-        action("Play ストアのページを見る", INK) { openStorePage(row.pkg) }
-        action("Android の設定で見る（権限・通知など）", INK) {
+        if (isConfirmed) action(w.unconfirm, ACCENT) { setConfirmed(row.pkg, false) }
+        else action(w.confirm, ACCENT, filled = true) { setConfirmed(row.pkg, true) }
+        action(w.changeGroup(w.group(groupFor(row))), INK) { pickGroup(row) }
+        action(w.openStore, INK) { openStorePage(row.pkg) }
+        action(w.openAppSettings, INK) {
             try {
                 startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${row.pkg}")))
             } catch (e: Exception) {
-                Toast.makeText(this, "設定を開けませんでした", Toast.LENGTH_LONG).show()
+                Toast.makeText(this, w.settingsFailed, Toast.LENGTH_LONG).show()
             }
         }
-        action("このアプリを削除する", DANGER) { uninstall(row) }
+        action(w.deleteApp, DANGER) { uninstall(row) }
 
         dialog.show()
     }
@@ -583,7 +575,7 @@ class MainActivity : ComponentActivity() {
                 uninstaller.launch(Intent(Intent.ACTION_DELETE, uri))
             } catch (e2: Exception) {
                 deleting = null
-                Toast.makeText(this, "削除の画面を開けませんでした", Toast.LENGTH_LONG).show()
+                Toast.makeText(this, w.deleteFailed, Toast.LENGTH_LONG).show()
             }
         }
     }
@@ -592,7 +584,7 @@ class MainActivity : ComponentActivity() {
         val row = deleting ?: return
         deleting = null
         if (!isInstalled(this, row.pkg)) {
-            Toast.makeText(this, "「${row.label}」を削除しました（約 ${sizeLabel(row.bytes)} 空きました）", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, w.deleted(row.label, sizeLabel(row.bytes)), Toast.LENGTH_LONG).show()
         }
         reload()
     }
@@ -630,11 +622,11 @@ class MainActivity : ComponentActivity() {
             h.card.background = roundRect(level.bg(), dp(14).toFloat())
             h.icon.setImageDrawable(icons[j.row.pkg])
             h.name.text = j.row.label
-            h.why.text = j.verdict.reasons.joinToString(" ・ ")
+            h.why.text = j.verdict.reasons.joinToString(w.sep)
             h.why.setTextColor(level.ink())
             h.why.visibility = if (j.verdict.reasons.isEmpty()) View.GONE else View.VISIBLE
-            h.facts.text = factsLabel(j.row, now)
-            h.mark.text = level.title()
+            h.facts.text = factsLabel(j.row, now, w)
+            h.mark.text = w.level(level)
             h.mark.setTextColor(level.ink())
             return view
         }
@@ -648,9 +640,9 @@ class MainActivity : ComponentActivity() {
                 addView(TextView(c).apply { textSize = 17f; setTextColor(INK); setTypeface(Typeface.DEFAULT, Typeface.BOLD) })
                 addView(TextView(c).apply { textSize = 12f; setTextColor(SUB) })
             }
-            (view.getChildAt(0) as TextView).text = "${s.group.title}　${s.items.size}個 ・ ${sizeLabel(s.bytes)}"
+            (view.getChildAt(0) as TextView).text = w.sectionHead(w.group(s.group), s.items.size, sizeLabel(s.bytes))
             (view.getChildAt(1) as TextView).apply {
-                text = "同じ種類が ${s.items.size}個あります（使っていない順）"
+                text = w.sectionNote(s.items.size)
                 visibility = if (s.items.size >= 2 && s.group != Group.OTHER) View.VISIBLE else View.GONE
             }
             return view

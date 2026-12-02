@@ -5,13 +5,12 @@ plugins {
 
 val buildNumber = (System.getenv("VERSION_CODE") ?: "1").toInt()
 
-// AdMob の ID。手元で試すビルド（debug）は Google が公開しているテスト用 ID
-// （自分の広告を誤ってタップしても規約違反にならない）。
-// TODO: AdMob で「アプリ整理」を登録したら、release の 2 つを本番の ID に差し替える（それまではテスト用のまま）
+// AdMob の ID。配布するビルド（release）は本番、手元で試すビルド（debug）は
+// Google が公開しているテスト用 ID（自分の広告を誤ってタップしても規約違反にならない）
+val admobAppId = "ca-app-pub-3726905377775362~1979296960"
+val admobBannerId = "ca-app-pub-3726905377775362/7042428096"
 val admobTestAppId = "ca-app-pub-3940256099942544~3347511713"
 val admobTestBannerId = "ca-app-pub-3940256099942544/9214589741"
-val admobAppId = admobTestAppId
-val admobBannerId = admobTestBannerId
 
 android {
     namespace = "blue.application.check"

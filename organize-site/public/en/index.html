@@ -64,6 +64,8 @@
   .step h3 { margin: 12px 0 2px; font-size: 1.05rem; }
   .step p { margin: 0; color: var(--muted); font-size: .95rem; }
   .note { background: var(--card); border-radius: 16px; padding: 20px; font-size: .95rem; }
+  .video { position: relative; width: 100%; max-width: 720px; margin: 0 auto; aspect-ratio: 16 / 9; border-radius: 16px; overflow: hidden; border: 2px solid var(--ink); background: #000; }
+  .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
   .caption { text-align: center; color: var(--muted); font-size: .85rem; margin-top: 12px; }
   a { color: var(--accent); }
   footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 24px 16px 40px; }
@@ -91,14 +93,18 @@
     Colours are decided <strong>only from facts</strong>: when the app was added, when it was last used, and where it came from. They do not judge whether an app is safe (this is not a virus scanner). The reason for each colour is shown for every app.
   </div>
 
+  <h2>Watch the video</h2>
+  <div class="video"><iframe src="https://www.youtube-nocookie.com/embed/U5Tg8FxuRMk" title="App Check introduction video" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+  <p class="caption"><a href="https://youtu.be/U5Tg8FxuRMk">Watch on YouTube</a></p>
+
   <h2>How it works</h2>
   <div class="steps">
-    <div class="step"><img src="/shot-list.png" alt="App list coloured red, yellow and light blue" width="540" height="1078" loading="lazy"><h3>Check the worrying ones first</h3><p>Apps are listed red, then yellow, then blue. New apps since last time are flagged.</p></div>
-    <div class="step"><img src="/shot-detail.png" alt="App details: added date, last used, size, source" width="540" height="1078" loading="lazy"><h3>Decide one by one</h3><p>Look at the details, then mark the app as checked or uninstall it.</p></div>
-    <div class="step"><img src="/shot-groups.png" alt="Apps grouped by kind, such as maps and games" width="540" height="1078" loading="lazy"><h3>Tidy by kind</h3><p>Compare apps of the same kind and drop the ones you don't use.</p></div>
-    <div class="step"><img src="/shot-home.png" alt="A suggested home screen layout" width="540" height="1078" loading="lazy"><h3>Home screen ideas</h3><p>Get a suggestion for which apps go on the first page and how to group folders.</p></div>
+    <div class="step"><img src="/en-shot-list.png" alt="App list coloured red, yellow and light blue" width="540" height="1078" loading="lazy"><h3>Check the worrying ones first</h3><p>Apps are listed red, then yellow, then blue. New apps since last time are flagged.</p></div>
+    <div class="step"><img src="/en-shot-detail.png" alt="App details: added date, last used, size, source" width="540" height="1078" loading="lazy"><h3>Decide one by one</h3><p>Look at the details, then mark the app as checked or uninstall it.</p></div>
+    <div class="step"><img src="/en-shot-groups.png" alt="Apps grouped by kind, such as maps and games" width="540" height="1078" loading="lazy"><h3>Tidy by kind</h3><p>Compare apps of the same kind and drop the ones you don't use.</p></div>
+    <div class="step"><img src="/en-shot-home.png" alt="A suggested home screen layout" width="540" height="1078" loading="lazy"><h3>Home screen ideas</h3><p>Get a suggestion for which apps go on the first page and how to group folders.</p></div>
   </div>
-  <p class="caption">Screens are shown with sample apps. The app's interface is currently in Japanese.</p>
+  <p class="caption">Screens are shown with sample apps.</p>
 
   <h2 id="notify">Get notified at launch</h2>
   <div class="notify">

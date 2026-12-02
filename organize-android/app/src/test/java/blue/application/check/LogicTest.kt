@@ -40,8 +40,10 @@ class LogicTest {
     }
 
     @Test fun withoutUsageAccessOnlySourceAndNewCount() {
-        assertEquals(Verdict(Level.OK, emptyList()), j(neverPlay, hasUsage = false))
-        assertEquals(Verdict(Level.OK, emptyList()), j(idle, hasUsage = false))
+        // 使っているかどうか分からないので、「使っていい」ではなく未点検にする
+        assertEquals(Level.NONE, j(neverPlay, hasUsage = false).level)
+        assertEquals(Level.NONE, j(idle, hasUsage = false).level)
+        assertEquals(Level.OK, j(idle, hasUsage = false, confirmed = true).level)
         // 使用記録が分からないので、赤にはしない
         assertEquals(Verdict(Level.ASK, listOf("Play 以外から入った")), j(neverSide, hasUsage = false))
         assertEquals(Level.ASK, j(daily, hasUsage = false, isNew = true).level)
@@ -121,5 +123,30 @@ class GroupTest {
         assertEquals(listOf("a.talk", "a.map"), plan.front.map { it.pkg })
         assertEquals(listOf(Group.GAME to listOf("a.game2", "a.game1")), plan.folders.map { it.first to it.second.map { r -> r.pkg } })
         assertEquals(setOf("a.old", "a.never"), plan.review.map { it.pkg }.toSet())
+    }
+}
+
+class WordsTest {
+    private val now = 1_800_000_000_000L
+    private fun daysAgo(d: Int) = now - d * DAY_MS
+
+    @Test fun picksLanguageFromLocale() {
+        assertEquals("アプリ整理", wordsFor(java.util.Locale.JAPAN).appName)
+        assertEquals("App Check", wordsFor(java.util.Locale.US).appName)
+        assertEquals("App Check", wordsFor(java.util.Locale.FRANCE).appName)
+    }
+
+    @Test fun englishWording() {
+        val side = AppRow("p", "Dragon", 0, daysAgo(2), 50_000_000, installer = null)
+        assertEquals(Verdict(Level.BAD, listOf("Not from Google Play", "Never opened")), judge(side, now, true, false, false, EN))
+        assertEquals("Watch out!", EN.level(Level.BAD))
+        val used = AppRow("q", "Maps", daysAgo(40), daysAgo(400), 5_000_000)
+        assertEquals(listOf("Not used for 30+ days"), judge(used, now, true, false, false, EN).reasons)
+        assertEquals("Added about 1 year ago · Used about 1 month ago · 5 MB", factsLabel(used, now, EN))
+        assertEquals("about 2 months ago", ago(daysAgo(70), now, EN))
+        assertEquals("1 app added since your last check", EN.newBanner(1))
+        assertEquals("93 apps installed · 43 to check", EN.summary(93, 43))
+        assertEquals("Games", EN.group(Group.GAME))
+        assertEquals("ゲーム", JA.group(Group.GAME))
     }
 }
