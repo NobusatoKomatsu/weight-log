@@ -242,8 +242,12 @@ class MainActivity : ComponentActivity() {
                         deletes += id
                         continue
                     }
-                    // 朝8時半の測定として記録 (未来の時刻にはしない)
-                    val at = LocalDate.parse(date).atTime(8, 30).atZone(zone).toInstant().let { if (it.isAfter(now)) now else it }
+                    // 入力した時刻で記録する。同じ日を入力し直すと、その日の最後の値と時刻で上書きされる。
+                    // 時刻が分からない過去の日 (以前の記録や日付を変えた記録) は 8:30 とし、未来の時刻にはしない。
+                    val entered = o.optLong("at", 0L).takeIf { it > 0 }?.let { Instant.ofEpochMilli(it) }
+                        ?.takeIf { localDate(it) == date && !it.isAfter(now) }
+                    val at = entered
+                        ?: LocalDate.parse(date).atTime(8, 30).atZone(zone).toInstant().let { if (it.isAfter(now)) now else it }
                     inserts += BodyFatRecord(
                         time = at,
                         zoneOffset = zone.rules.getOffset(at),
@@ -317,7 +321,7 @@ class MainActivity : ComponentActivity() {
 
         /** 体脂肪率を書き込む時刻。ページ側はこれが変わると全件を書き直す */
         @JavascriptInterface
-        fun writeTime(): String = "0830"
+        fun writeTime(): String = "entered"
 
         @JavascriptInterface
         fun writeFat(json: String, interactive: Boolean) = runOnUiThread { this@MainActivity.writeFat(json, interactive) }
