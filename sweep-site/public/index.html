@@ -66,6 +66,8 @@
   a { color: var(--accent); }
   footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 24px 16px 40px; }
   footer a { color: var(--muted); margin: 0 6px; }
+  .video { position: relative; width: 100%; max-width: 720px; margin: 0 auto; aspect-ratio: 16 / 9; border-radius: 16px; overflow: hidden; border: 2px solid var(--ink); background: #000; }
+  .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 </style>
 </head>
 <body>
@@ -90,6 +92,12 @@
     <div class="step"><img src="/shot-confirm.png" alt="削除の前に、消すアプリを並べた確認画面" width="540" height="1078" loading="lazy"><h3><span class="num">3</span>確認して削除</h3><p>消すアプリを全部確かめてから、続けて削除します。</p></div>
   </div>
   <p class="caption">画面はサンプルのアプリで表示したものです。</p>
+
+  <h2>動画で見る</h2>
+  <div class="video">
+    <iframe src="https://www.youtube-nocookie.com/embed/0BmW1U_8xZM" title="アプリ一掃の紹介動画" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+  </div>
+  <p class="caption">うまく再生されない場合は <a href="https://youtu.be/0BmW1U_8xZM">YouTube で見る</a></p>
 
   <h2 id="notify">公開のお知らせを受け取る</h2>
   <div class="notify">

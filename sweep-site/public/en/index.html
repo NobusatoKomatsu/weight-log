@@ -66,6 +66,8 @@
   a { color: var(--accent); }
   footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 24px 16px 40px; }
   footer a { color: var(--muted); margin: 0 6px; }
+  .video { position: relative; width: 100%; max-width: 720px; margin: 0 auto; aspect-ratio: 16 / 9; border-radius: 16px; overflow: hidden; border: 2px solid var(--ink); background: #000; }
+  .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 </style>
 </head>
 <body>
@@ -90,6 +92,12 @@
     <div class="step"><img src="/shot-confirm.png" alt="A confirmation screen listing the apps to be removed" width="540" height="1078" loading="lazy"><h3><span class="num">3</span>Confirm and remove</h3><p>Check the full list, then the apps are uninstalled one after another.</p></div>
   </div>
   <p class="caption">Screens are shown with sample apps. The app's interface is currently in Japanese.</p>
+
+  <h2>Watch it in action</h2>
+  <div class="video">
+    <iframe src="https://www.youtube-nocookie.com/embed/U5Tg8FxuRMk" title="App Sweep video" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+  </div>
+  <p class="caption">If the video does not play, <a href="https://youtu.be/U5Tg8FxuRMk">watch it on YouTube</a>.</p>
 
   <h2 id="notify">Get notified at launch</h2>
   <div class="notify">
