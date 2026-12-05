@@ -80,8 +80,8 @@
   <h1>要らんアプリ<wbr><em>まとめて一掃</em></h1>
   <p class="name">Androidアプリ一掃アプリ</p>
   <p class="lead">残すアプリはそのまま。<wbr>チェックを外したものだけ、<wbr>確認してから削除します。</p>
-  <div class="badges"><span class="badge">Android 9 以上</span><span class="badge">無料（広告あり）</span><span class="badge">Google Play で近日公開</span></div>
-  <p class="cta"><a href="#notify">公開のお知らせを受け取る</a></p>
+  <div class="badges"><span class="badge">Android 9 以上</span><span class="badge">無料（広告あり）</span><span class="badge">Google Play で配信中</span></div>
+  <p class="cta"><a href="https://play.google.com/store/apps/details?id=sucks.applications.sweep&hl=ja">Google Play で入手</a></p>
 </section>
 
 <main>
@@ -99,41 +99,11 @@
   </div>
   <p class="caption">うまく再生されない場合は <a href="https://youtu.be/0BmW1U_8xZM">YouTube で見る</a></p>
 
-  <h2 id="notify">公開のお知らせを受け取る</h2>
+  <h2 id="get">Google Play で入手</h2>
   <div class="notify">
-    <p>Google Play で公開したら、メールで 1 回だけお知らせします。</p>
-    <form id="notify-form" action="https://docs.google.com/forms/d/e/1FAIpQLSciOSTma9WwSeFTe0XFL7fMwx3J8uFs-aB_sYAdsXCHyDMdTg/formResponse" method="post" target="_blank">
-      <input type="email" name="entry.764102026" required autocomplete="email" placeholder="メールアドレス" aria-label="メールアドレス">
-      <button type="submit">登録する</button>
-    </form>
-    <p class="done" id="notify-done" hidden role="status">登録しました。公開したらメールでお知らせします。</p>
-    <p class="small" id="notify-err" hidden role="alert" style="color:var(--accent)">送信できませんでした。通信の状態を確かめて、もう一度お試しください。</p>
-    <p class="small">入力されたメールアドレスは、公開のお知らせにだけ使い、お知らせのあと削除します。詳しくは <a href="/privacy">プライバシーポリシー</a> をご覧ください。</p>
+    <p>Google Play から無料でダウンロードできます（Android 9 以上）。</p>
+    <p class="cta" style="margin:0"><a href="https://play.google.com/store/apps/details?id=sucks.applications.sweep&hl=ja">Google Play で入手</a></p>
   </div>
-  <script>
-    // Google フォームへ直接送る（ページは移動しない）。スクリプトが使えない環境では、フォームがそのまま別タブで送信する
-    (function () {
-      var form = document.getElementById('notify-form');
-      form.addEventListener('submit', function (e) {
-        e.preventDefault();
-        var button = form.querySelector('button'), label = button.textContent;
-        var err = document.getElementById('notify-err');
-        err.hidden = true;
-        button.disabled = true;
-        button.textContent = '送信中…';
-        fetch(form.action, { method: 'POST', mode: 'no-cors', body: new URLSearchParams(new FormData(form)) })
-          .then(function () {
-            form.hidden = true;
-            document.getElementById('notify-done').hidden = false;
-          })
-          .catch(function () {
-            err.hidden = false;
-            button.disabled = false;
-            button.textContent = label;
-          });
-      });
-    })();
-  </script>
 
   <h2>できること</h2>
   <div class="grid">
