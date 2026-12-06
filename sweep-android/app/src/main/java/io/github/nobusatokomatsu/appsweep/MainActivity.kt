@@ -28,6 +28,9 @@ import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.AdSize
 import com.google.android.gms.ads.AdView
 import com.google.android.gms.ads.MobileAds
+import com.google.android.ump.ConsentInformation
+import com.google.android.ump.ConsentRequestParameters
+import com.google.android.ump.UserMessagingPlatform
 import java.util.concurrent.Executors
 
 class MainActivity : ComponentActivity() {
@@ -64,6 +67,8 @@ class MainActivity : ComponentActivity() {
     private val sortChips = HashMap<Sort, TextView>()
     private val adapter = RowAdapter()
     private var adView: AdView? = null
+    private var adStarted = false
+    private var adChoicesLink: TextView? = null
 
     private val uninstaller =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { afterUninstall() }
@@ -166,13 +171,27 @@ class MainActivity : ComponentActivity() {
         }
         root.addView(deleteButton, margins(dp(16), dp(8), dp(16), dp(4)))
 
-        root.addView(TextView(this).apply {
-            text = w.privacyPolicy
+        // 広告の同意設定は、同意の確認が必要な地域（ヨーロッパなど）でだけ出す
+        val adChoices = TextView(this).apply {
+            text = w.adChoices
             textSize = 12f
             setTextColor(SUB)
+            setPadding(dp(10), dp(6), dp(10), dp(10))
+            visibility = View.GONE
+            setOnClickListener { openAdChoices() }
+        }
+        adChoicesLink = adChoices
+        root.addView(LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
-            setPadding(dp(16), dp(6), dp(16), dp(10))
-            setOnClickListener { openPrivacyPolicy() }
+            addView(TextView(context).apply {
+                text = w.privacyPolicy
+                textSize = 12f
+                setTextColor(SUB)
+                setPadding(dp(10), dp(6), dp(10), dp(10))
+                setOnClickListener { openPrivacyPolicy() }
+            })
+            addView(adChoices)
         })
 
         addAdBanner(root)
@@ -191,29 +210,64 @@ class MainActivity : ComponentActivity() {
             val box = FrameLayout(this).apply { minimumHeight = size.getHeightInPixels(context) }
             root.addView(box, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
 
-            io.execute {
-                try {
-                    MobileAds.initialize(applicationContext)
-                } catch (e: Throwable) {
-                    return@execute
-                }
-                runOnUiThread {
-                    if (isDestroyed) return@runOnUiThread
-                    try {
-                        val view = AdView(this).apply {
-                            adUnitId = BuildConfig.ADMOB_BANNER_ID
-                            setAdSize(size)
-                        }
-                        box.addView(view, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER_HORIZONTAL))
-                        adView = view
-                        view.loadAd(AdRequest.Builder().build())
-                    } catch (e: Throwable) {
-                        // 広告が出せなくても、アプリはそのまま使える
+            // 同意の確認が必要な地域では、先に同意の画面を出す。広告は、出してよいと分かってから読み込む
+            val consent = UserMessagingPlatform.getConsentInformation(this)
+            val start = { if (consent.canRequestAds()) loadBanner(box, size) }
+            consent.requestConsentInfoUpdate(
+                this,
+                ConsentRequestParameters.Builder().build(),
+                {
+                    UserMessagingPlatform.loadAndShowConsentFormIfRequired(this) {
+                        showAdChoicesIfRequired(consent)
+                        start()
                     }
-                }
-            }
+                },
+                { start() },  // 確認できなかったときは、前回までの同意の結果に従う
+            )
+            showAdChoicesIfRequired(consent)
+            start()
         } catch (e: Throwable) {
             // 同上
+        }
+    }
+
+    private fun loadBanner(box: FrameLayout, size: AdSize) {
+        if (adStarted) return
+        adStarted = true
+        io.execute {
+            try {
+                MobileAds.initialize(applicationContext)
+            } catch (e: Throwable) {
+                return@execute
+            }
+            runOnUiThread {
+                if (isDestroyed) return@runOnUiThread
+                try {
+                    val view = AdView(this).apply {
+                        adUnitId = BuildConfig.ADMOB_BANNER_ID
+                        setAdSize(size)
+                    }
+                    box.addView(view, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER_HORIZONTAL))
+                    adView = view
+                    view.loadAd(AdRequest.Builder().build())
+                } catch (e: Throwable) {
+                    // 広告が出せなくても、アプリはそのまま使える
+                }
+            }
+        }
+    }
+
+    private fun showAdChoicesIfRequired(consent: ConsentInformation) {
+        val required = consent.privacyOptionsRequirementStatus ==
+            ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED
+        adChoicesLink?.visibility = if (required) View.VISIBLE else View.GONE
+    }
+
+    private fun openAdChoices() {
+        try {
+            UserMessagingPlatform.showPrivacyOptionsForm(this) { }
+        } catch (e: Throwable) {
+            // 開けなくても、アプリはそのまま使える
         }
     }
 

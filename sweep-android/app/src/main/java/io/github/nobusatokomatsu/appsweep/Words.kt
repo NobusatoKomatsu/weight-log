@@ -19,6 +19,7 @@ class Words(
     // 一覧
     val hint: String,
     val privacyPolicy: String,
+    val adChoices: String,
     val loading: String,
     val summaryAllKept: (Int) -> String,
     val summary: (total: Int, keep: Int, remove: Int) -> String,
@@ -74,6 +75,7 @@ val JA = Words(
     resetAll = "すべて「残す」に戻す",
     hint = "はじめは全部「残す」です。いらないアプリだけ、タップしてチェックを外してください",
     privacyPolicy = "プライバシーポリシー",
+    adChoices = "広告の同意設定",
     loading = "調べています…",
     summaryAllKept = { n -> "入れたアプリ ${n}個 ・ すべて残します" },
     summary = { total, keep, remove -> "入れたアプリ ${total}個 ・ 残す ${keep}個 ・ 削除 ${remove}個" },
@@ -133,6 +135,7 @@ val EN = Words(
     resetAll = "Keep all again",
     hint = "Everything starts as \"keep\". Tap only the apps you don't need to untick them.",
     privacyPolicy = "Privacy Policy",
+    adChoices = "Ad privacy settings",
     loading = "Checking…",
     summaryAllKept = { n -> "$n apps installed · keeping all" },
     summary = { total, keep, remove -> "$total apps · keep $keep · delete $remove" },
