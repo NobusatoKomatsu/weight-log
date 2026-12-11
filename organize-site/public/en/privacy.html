@@ -94,5 +94,42 @@
   <p class="services">Our apps: <a href="https://applications.sucks/en/">applications.sucks</a> ・ <a href="https://application.blue/en/">application.blue</a> ・ <a href="https://notification.sucks/">notification.sucks</a> ・ <a href="https://memoru.info/">memoru.info</a></p>
   <p>© 2026 CHUO KAIKEI K.K.</p>
 </footer>
+<script>
+/* Pass utm tags to the Google Play button. v1 (2026-12-11). No cookies, no storage, sends nothing. */
+(function () {
+  var KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'];
+  var q = new URLSearchParams(location.search);
+  var tag = {}, has = false;
+  function clean(v) { return String(v || '').replace(/[^A-Za-z0-9_.-]/g, '').slice(0, 50); }
+  KEYS.forEach(function (k) { var v = clean(q.get(k)); if (v) { tag[k] = v; has = true; } });
+  if (!has) {
+    var from = 'direct';
+    try { if (document.referrer) from = new URL(document.referrer).hostname.replace(/^www\./, ''); } catch (e) {}
+    if (from === location.hostname.replace(/^www\./, '')) from = 'direct';
+    tag = q.has('gclid')
+      ? { utm_source: 'google', utm_medium: 'paid', utm_campaign: 'ad_gclid' }
+      : { utm_source: 'site', utm_medium: 'none', utm_campaign: 'from_' + clean(from) };
+  }
+  var ref = KEYS.filter(function (k) { return tag[k]; })
+                .map(function (k) { return k + '=' + tag[k]; }).join('&');
+  function run() {
+    var links = document.querySelectorAll('a[href]');
+    for (var i = 0; i < links.length; i++) {
+      var a = links[i], u;
+      try { u = new URL(a.getAttribute('href'), location.href); } catch (e) { continue; }
+      if (u.hostname === 'play.google.com' && u.pathname.indexOf('/store/apps/details') === 0) {
+        u.searchParams.set('referrer', ref);
+        a.href = u.toString();
+      } else if (has && u.protocol.indexOf('http') === 0 &&
+                 u.hostname === location.hostname && u.pathname !== location.pathname) {
+        KEYS.forEach(function (k) { if (tag[k]) u.searchParams.set(k, tag[k]); });
+        a.href = u.toString();
+      }
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run);
+  else run();
+})();
+</script>
 </body>
 </html>
