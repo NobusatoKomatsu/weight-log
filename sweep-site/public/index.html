@@ -47,6 +47,11 @@
   main { max-width: 860px; margin: 0 auto; padding: 0 16px 48px; }
   h2 { font-size: 1.4rem; font-weight: 900; text-align: center; margin: 48px 0 16px; }
   h2::after { content: ""; display: block; width: 44px; height: 4px; background: var(--red); margin: 8px auto 0; border-radius: 2px; }
+  .press-note { margin: 32px 0 0; padding: 20px; border: 2px solid var(--ink); border-radius: 16px; background: var(--card); }
+  .press-note h2 { font-size: 1.15rem; margin: 0 0 10px; line-height: 1.5; text-wrap: balance; }
+  .press-note p { margin: 0; font-size: .95rem; }
+  .press-note p + p { margin-top: 10px; text-align: center; }
+  .press-note a { color: var(--red); font-weight: 700; }
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
   .card { background: var(--card); border-radius: 16px; padding: 20px; }
   .card h3 { margin: 0 0 4px; font-size: 1.05rem; }
@@ -85,6 +90,12 @@
 </section>
 
 <main>
+  <section class="press-note" aria-label="メディア掲載">
+    <h2>新聞のコラムが待っていた“アプリ一掃アプリ”、もうあります</h2>
+    <p>毎日新聞社の週刊紙「点字毎日」のコラム「近望遠聞」（2026年12月13日 毎日新聞サイト掲載）は、姉妹アプリ「通知パージ」を紹介したあと、増えつづける便利アプリを整理する「アプリ一掃アプリ」をだれかが作ってくれるのを待つ、と結んでいます。もう、ここにあります。</p>
+    <p><a href="https://mainichi.jp/articles/20261210/ddw/090/070/018000c" target="_blank" rel="noopener">記事を読む（毎日新聞・有料記事）</a></p>
+  </section>
+
   <h2>使い方</h2>
   <div class="steps">
     <div class="step"><img src="/shot-list.png" alt="アプリの一覧。すべて「残す」にチェックが入っている" width="540" height="1078" loading="lazy"><h3><span class="num">1</span>はじめは全部「残す」</h3><p>入っているアプリが、最後に使った日と容量つきで並びます。</p></div>

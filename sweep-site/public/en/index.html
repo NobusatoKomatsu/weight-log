@@ -47,6 +47,11 @@
   main { max-width: 860px; margin: 0 auto; padding: 0 16px 48px; }
   h2 { font-size: 1.4rem; font-weight: 900; text-align: center; margin: 48px 0 16px; }
   h2::after { content: ""; display: block; width: 44px; height: 4px; background: var(--red); margin: 8px auto 0; border-radius: 2px; }
+  .press-note { margin: 32px 0 0; padding: 20px; border: 2px solid var(--ink); border-radius: 16px; background: var(--card); }
+  .press-note h2 { font-size: 1.15rem; margin: 0 0 10px; line-height: 1.5; text-wrap: balance; }
+  .press-note p { margin: 0; font-size: .95rem; }
+  .press-note p + p { margin-top: 10px; text-align: center; }
+  .press-note a { color: var(--red); font-weight: 700; }
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
   .card { background: var(--card); border-radius: 16px; padding: 20px; }
   .card h3 { margin: 0 0 4px; font-size: 1.05rem; }
@@ -85,6 +90,12 @@
 </section>
 
 <main>
+  <section class="press-note" aria-label="Press">
+    <h2>The app a newspaper column was waiting for is already here</h2>
+    <p>A column in Tenji Mainichi, the weekly braille newspaper published by The Mainichi Newspapers — one of Japan's major national dailies — introduced our sister app Notification Purge, then closed by saying it was waiting for someone to build an app that sweeps away all those handy apps (Mainichi website, Dec 13, 2026). Here it is.</p>
+    <p><a href="https://mainichi.jp/articles/20261210/ddw/090/070/018000c" target="_blank" rel="noopener">Read the column (in Japanese, subscribers only)</a></p>
+  </section>
+
   <h2>How it works</h2>
   <div class="steps">
     <div class="step"><img src="/shot-list-en.png" alt="The app list with every app ticked to keep" width="540" height="1078" loading="lazy"><h3><span class="num">1</span>Everything starts as “keep”</h3><p>Your installed apps are listed with last-used date and size.</p></div>
