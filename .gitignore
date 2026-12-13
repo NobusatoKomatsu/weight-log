@@ -8,3 +8,6 @@ sweep-android/app/build/
 organize-android/.gradle/
 organize-android/build/
 organize-android/app/build/
+update-android/.gradle/
+update-android/build/
+update-android/app/build/

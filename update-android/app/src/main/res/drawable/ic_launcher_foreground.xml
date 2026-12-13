@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 仮のアイコン：ぐるっと回る矢印（更新）。ロゴが決まったら差し替える -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:pathData="M71,45 A19,19 0 1 0 73,57"
+        android:strokeColor="#FFFFFF" android:strokeWidth="7" android:strokeLineCap="round" />
+    <path android:fillColor="#FFFFFF" android:pathData="M61,46 L77,49 L75,33 z" />
+</vector>
