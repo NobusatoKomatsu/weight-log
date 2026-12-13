@@ -119,6 +119,9 @@ class MainActivity : ComponentActivity() {
             setPadding(dp(20), dp(2), dp(20), dp(10))
         }
         root.addView(summary)
+        // 広告の場所。中身は、画面の部品が全部そろってから入れる
+        val adSlot = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        root.addView(adSlot)
 
         banner = buildBanner()
         root.addView(banner, margins(dp(16), 0, dp(16), dp(10)))
@@ -194,21 +197,24 @@ class MainActivity : ComponentActivity() {
             addView(adChoices)
         })
 
-        addAdBanner(root)
+        addAdBanner(adSlot)
         return root
     }
 
     /**
-     * 一番下の広告。削除ボタンと押し間違えないよう、線と余白で離す。
+     * 上（タイトルのすぐ下）の広告。削除ボタンと押し間違えないよう、ボタンのそばには置かない。
      * 広告が読み込まれたときに一覧やボタンが動かないよう、先に高さを確保しておく
      */
     private fun addAdBanner(root: LinearLayout) {
         try {
             val widthDp = (resources.displayMetrics.widthPixels / resources.displayMetrics.density).toInt()
             val size = AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(this, widthDp)
-            root.addView(View(this).apply { setBackgroundColor(LINE) }, LinearLayout.LayoutParams(-1, dp(1)))
             val box = FrameLayout(this).apply { minimumHeight = size.getHeightInPixels(context) }
-            root.addView(box, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+            root.addView(box, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
+            root.addView(
+                View(this).apply { setBackgroundColor(LINE) },
+                LinearLayout.LayoutParams(-1, dp(1)).apply { bottomMargin = dp(10) },
+            )
 
             // 同意の確認が必要な地域では、先に同意の画面を出す。広告は、出してよいと分かってから読み込む
             val consent = UserMessagingPlatform.getConsentInformation(this)
