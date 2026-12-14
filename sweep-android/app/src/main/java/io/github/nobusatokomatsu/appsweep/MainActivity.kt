@@ -22,16 +22,22 @@ import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.view.WindowCompat
+import com.google.android.gms.ads.AdListener
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.AdSize
 import com.google.android.gms.ads.AdView
+import com.google.android.gms.ads.LoadAdError
 import com.google.android.gms.ads.MobileAds
 import com.google.android.ump.ConsentInformation
 import com.google.android.ump.ConsentRequestParameters
 import com.google.android.ump.UserMessagingPlatform
 import java.util.concurrent.Executors
+
+/** 結果の画面に名前を出すアプリの数の上限（多すぎると広告が画面のずっと下になるため） */
+private const val RESULT_LIST_MAX = 8
 
 class MainActivity : ComponentActivity() {
 
@@ -57,6 +63,8 @@ class MainActivity : ComponentActivity() {
     private var removed = 0
     private var skipped = 0
     private var freed = 0L
+    /** 今回の連続削除で消したアプリ（名前と容量）。結果の画面に出す */
+    private val removedApps = ArrayList<Pair<String, Long>>()
 
     private lateinit var summary: TextView
     private lateinit var banner: View
@@ -70,30 +78,46 @@ class MainActivity : ComponentActivity() {
     private var adStarted = false
     private var adChoicesLink: TextView? = null
 
+    // 結果の画面（削除が終わったあと）。一覧の画面の上に重ねて出し、もどるときに外す
+    private lateinit var frame: FrameLayout
+    private lateinit var mainView: View
+    private var resultView: View? = null
+    private var resultAd: AdView? = null
+    private val backFromResult = object : OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() = closeResult()
+    }
+
     private val uninstaller =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { afterUninstall() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         WindowCompat.setDecorFitsSystemWindows(window, false)
-        setContentView(buildUi())
+        frame = FrameLayout(this)
+        mainView = buildUi()
+        frame.addView(mainView, FrameLayout.LayoutParams(-1, -1))
+        setContentView(frame)
+        onBackPressedDispatcher.addCallback(this, backFromResult)
         render()
     }
 
     override fun onResume() {
         super.onResume()
         adView?.resume()
+        resultAd?.resume()
         // 削除の確認画面から戻るたびに読み直さない（最後にまとめて読み直す）
         if (current == null) reload()
     }
 
     override fun onPause() {
         adView?.pause()
+        resultAd?.pause()
         super.onPause()
     }
 
     override fun onDestroy() {
         adView?.destroy()
+        resultAd?.destroy()
         super.onDestroy()
         io.shutdownNow()
     }
@@ -460,6 +484,7 @@ class MainActivity : ComponentActivity() {
                 removed = 0
                 skipped = 0
                 freed = 0
+                removedApps.clear()
                 next()
             }
             .setNegativeButton(w.cancel, null)
@@ -512,7 +537,9 @@ class MainActivity : ComponentActivity() {
             }
         } else {
             removed++
-            freed += rows.firstOrNull { it.pkg == pkg }?.bytes ?: 0
+            val row = rows.firstOrNull { it.pkg == pkg }
+            freed += row?.bytes ?: 0
+            if (row != null) removedApps += row.label to row.bytes
             remove -= pkg
         }
         next()
@@ -521,13 +548,141 @@ class MainActivity : ComponentActivity() {
     private fun finishRun() {
         current = null
         queue.clear()
-        val msg = when {
-            removed == 0 -> w.removedNone
-            else -> w.removedDone(removed, sizeLabel(freed)) +
-                if (skipped > 0) "\n" + w.skippedNote(skipped) else ""
+        if (removed == 0) {
+            Toast.makeText(this, w.removedNone, Toast.LENGTH_LONG).show()
+        } else {
+            showResult()
         }
-        Toast.makeText(this, msg, Toast.LENGTH_LONG).show()
         reload()
+    }
+
+    // ---------- 結果の画面 ----------
+
+    /**
+     * 削除が終わったあとの結果の画面。何を消して、どれだけ空いたかを見せる。
+     * 広告は結果と「一覧にもどる」ボタンの下に、あいだを空けて 1 つだけ置く（ボタンと押し間違えないため）。
+     * 広告が出せないとき（オフライン・同意なし）は、広告の場所ごと消す
+     */
+    private fun showResult() {
+        closeResult()
+        val apps = removedApps.toList()
+        val shown = apps.take(RESULT_LIST_MAX)
+        val lines = shown.map { (label, bytes) -> w.confirmItem(label, sizeLabel(bytes)) }.toMutableList()
+        if (apps.size > shown.size) lines += w.resultMore(apps.size - shown.size)
+
+        val body = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        body.addView(TextView(this).apply {
+            text = w.resultTitle
+            textSize = 24f
+            setTextColor(INK)
+            setTypeface(Typeface.DEFAULT, Typeface.BOLD)
+            setPadding(dp(20), dp(16), dp(20), 0)
+        })
+        body.addView(TextView(this).apply {
+            text = w.removedDone(removed, sizeLabel(freed))
+            textSize = 17f
+            setTextColor(INK)
+            setTypeface(Typeface.DEFAULT, Typeface.BOLD)
+            setPadding(dp(20), dp(10), dp(20), 0)
+        })
+        if (skipped > 0) {
+            body.addView(TextView(this).apply {
+                text = w.skippedNote(skipped)
+                textSize = 14f
+                setTextColor(SUB)
+                setPadding(dp(20), dp(4), dp(20), 0)
+            })
+        }
+        if (shown.isNotEmpty()) {
+            body.addView(TextView(this).apply {
+                text = w.resultListHead
+                textSize = 13f
+                setTextColor(SUB)
+                setPadding(dp(20), dp(16), dp(20), dp(6))
+            })
+            body.addView(TextView(this).apply {
+                text = lines.joinToString("\n")
+                textSize = 15f
+                setTextColor(INK)
+                setLineSpacing(dp(3).toFloat(), 1f)
+                background = roundRect(0xFFF2F2F2.toInt(), dp(10).toFloat())
+                setPadding(dp(12), dp(10), dp(12), dp(10))
+            }, margins(dp(16), 0, dp(16), 0))
+        }
+        body.addView(TextView(this).apply {
+            text = w.resultBack
+            textSize = 17f
+            setTypeface(Typeface.DEFAULT, Typeface.BOLD)
+            setTextColor(CARD)
+            gravity = Gravity.CENTER
+            background = roundRect(ACCENT, dp(26).toFloat())
+            setPadding(dp(16), dp(15), dp(16), dp(15))
+            setOnClickListener { closeResult() }
+        }, margins(dp(16), dp(18), dp(16), 0))
+
+        // 広告のまとまり。ボタンから十分はなし、線と「広告」の字で区切る。高さは先に確保しておく
+        val adBox = FrameLayout(this).apply { minimumHeight = dp(250) }
+        val adSection = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(View(context).apply { setBackgroundColor(LINE) }, LinearLayout.LayoutParams(-1, dp(1)))
+            addView(TextView(context).apply {
+                text = w.adLabel
+                textSize = 11f
+                setTextColor(SUB)
+                gravity = Gravity.CENTER
+                setPadding(0, dp(8), 0, dp(6))
+            })
+            addView(adBox, LinearLayout.LayoutParams(-1, -2))
+        }
+        body.addView(adSection, margins(0, dp(36), 0, dp(16)))
+
+        val screen = ScrollView(this).apply {
+            isFillViewport = true
+            isClickable = true
+            padForSystemBars()
+            addView(body)
+        }
+        mainView.visibility = View.GONE
+        frame.addView(screen, FrameLayout.LayoutParams(-1, -1))
+        screen.requestApplyInsets()
+        resultView = screen
+        backFromResult.isEnabled = true
+
+        // Android の削除の確認を押した指が、そのまま広告に当たらないよう、少し待ってから読み込む
+        screen.postDelayed({ if (resultView === screen && !isDestroyed) loadResultAd(adSection, adBox) }, 1200)
+    }
+
+    private fun loadResultAd(section: View, box: FrameLayout) {
+        try {
+            if (!UserMessagingPlatform.getConsentInformation(this).canRequestAds()) {
+                section.visibility = View.GONE
+                return
+            }
+            val view = AdView(this).apply {
+                adUnitId = BuildConfig.ADMOB_RESULT_ID
+                setAdSize(AdSize.MEDIUM_RECTANGLE)
+                adListener = object : AdListener() {
+                    override fun onAdFailedToLoad(error: LoadAdError) {
+                        section.visibility = View.GONE
+                    }
+                }
+            }
+            box.addView(view, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
+            resultAd = view
+            view.loadAd(AdRequest.Builder().build())
+        } catch (e: Throwable) {
+            // 広告が出せなくても、結果の画面はそのまま使える
+            section.visibility = View.GONE
+        }
+    }
+
+    private fun closeResult() {
+        resultAd?.destroy()
+        resultAd = null
+        resultView?.let { frame.removeView(it) }
+        resultView = null
+        mainView.visibility = View.VISIBLE
+        backFromResult.isEnabled = false
     }
 
     // ---------- 一覧の 1 行 ----------

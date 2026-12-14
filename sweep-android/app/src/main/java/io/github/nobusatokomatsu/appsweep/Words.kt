@@ -62,6 +62,12 @@ class Words(
     val removedNone: String,
     val removedDone: (count: Int, size: String) -> String,
     val skippedNote: (Int) -> String,
+    // 削除が終わったあとの結果の画面
+    val resultTitle: String,
+    val resultListHead: String,
+    val resultMore: (Int) -> String,
+    val resultBack: String,
+    val adLabel: String,
 )
 
 val JA = Words(
@@ -122,6 +128,11 @@ val JA = Words(
     removedNone = "削除したアプリはありません",
     removedDone = { n, size -> "${n}個を削除しました（約 $size 空きました）" },
     skippedNote = { n -> "${n}個は削除しませんでした" },
+    resultTitle = "一掃が終わりました",
+    resultListHead = "削除したアプリ",
+    resultMore = { n -> "ほか ${n}個" },
+    resultBack = "一覧にもどる",
+    adLabel = "広告",
 )
 
 val EN = Words(
@@ -182,6 +193,11 @@ val EN = Words(
     removedNone = "No apps were uninstalled",
     removedDone = { n, size -> "Uninstalled $n apps (about $size freed)" },
     skippedNote = { n -> "$n apps were not uninstalled" },
+    resultTitle = "Sweep finished",
+    resultListHead = "Uninstalled apps",
+    resultMore = { n -> "and $n more" },
+    resultBack = "Back to the list",
+    adLabel = "Advertisement",
 )
 
 /** スマホの言語に合わせた文言 */
