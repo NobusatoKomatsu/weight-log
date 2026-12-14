@@ -9,6 +9,9 @@ val buildNumber = (System.getenv("VERSION_CODE") ?: "1").toInt()
 // Google が公開しているテスト用 ID（自分の広告を誤ってタップしても規約違反にならない）
 val admobAppId = "ca-app-pub-3726905377775362~6932691428"
 val admobBannerId = "ca-app-pub-3726905377775362/2191500639"
+// 結果の画面（削除が終わったあと）の大きめの広告。AdMob で専用の広告ユニットを作ったら、ここをその ID に変える。
+// それまではバナーと同じユニットを使う（バナーのユニットは 300x250 の大きさも出せる）
+val admobResultId = admobBannerId
 val admobTestAppId = "ca-app-pub-3940256099942544~3347511713"
 val admobTestBannerId = "ca-app-pub-3940256099942544/9214589741"
 
@@ -41,10 +44,12 @@ android {
         debug {
             manifestPlaceholders["admobAppId"] = admobTestAppId
             buildConfigField("String", "ADMOB_BANNER_ID", "\"$admobTestBannerId\"")
+            buildConfigField("String", "ADMOB_RESULT_ID", "\"$admobTestBannerId\"")
         }
         release {
             manifestPlaceholders["admobAppId"] = admobAppId
             buildConfigField("String", "ADMOB_BANNER_ID", "\"$admobBannerId\"")
+            buildConfigField("String", "ADMOB_RESULT_ID", "\"$admobResultId\"")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
