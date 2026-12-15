@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>App Check (Android) — ट्रैफ़िक लाइट के रंगों से अपने ऐप्स की जाँच करें</title>
+<meta name="description" content="एक Android ऐप जो आपके फ़ोन में इंस्टॉल ऐप्स को तीन रंगों में बाँटता है। वे ऐप्स पहचानें जिन्हें इंस्टॉल करना आपको याद नहीं, जिन्हें आप अब इस्तेमाल नहीं करते, और एक ही तरह के कई ऐप्स।">
+<link rel="icon" href="/icon.png">
+<link rel="canonical" href="https://application.blue/hi/">
+<link rel="alternate" hreflang="ja" href="https://application.blue/">
+<link rel="alternate" hreflang="en" href="https://application.blue/en/">
+<link rel="alternate" hreflang="hi" href="https://application.blue/hi/">
+<link rel="alternate" hreflang="x-default" href="https://application.blue/">
+<meta property="og:title" content="App Check (Android)">
+<meta property="og:image" content="https://application.blue/icon.png">
+<meta property="og:description" content="ट्रैफ़िक लाइट के रंगों से अपने इंस्टॉल ऐप्स की जाँच करें।">
+<style>
+  :root { --bg: #FFFFFF; --card: #F3F6F9; --ink: #0B0B0B; --muted: #5C5C5C; --line: #D4D4D4; --accent: #1479C9;
+    --ok: #DDF1FB; --ok-ink: #0A5C8F; --ask: #FFF1B8; --ask-ink: #7A5200; --bad: #FFD9D6; --bad-ink: #B3100A; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0B0F14; --card: #18202A; --ink: #F5F5F5; --muted: #A8B0B8; --line: #333B45; --accent: #5BB4F0; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.8 system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; }
+  .top { max-width: 860px; margin: 0 auto; padding: 14px 16px 0; text-align: right; }
+  .top a { font-size: .9rem; font-weight: 700; color: var(--ink); text-decoration: none; border: 2px solid var(--ink); border-radius: 999px; padding: 2px 14px; }
+  .hero { text-align: center; padding: 20px 16px 44px; border-bottom: 4px solid var(--accent); }
+  .logo { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px 22px; margin: 12px 0 4px; }
+  .logo svg { width: clamp(170px, 46vw, 260px); height: auto; flex: none; }
+  .logo span { font-size: clamp(2.4rem, 11vw, 4.4rem); font-weight: 900; line-height: 1.1; letter-spacing: .02em; }
+  .hero h1 { font-size: clamp(1.4rem, 5.5vw, 2.2rem); font-weight: 900; margin: 22px 0 6px; line-height: 1.3; }
+  .hero h1 em { font-style: normal; color: var(--accent); }
+  .hero .name { font-size: .95rem; font-weight: 700; margin: 0; }
+  .hero .lead { font-size: clamp(1.05rem, 4vw, 1.25rem); color: var(--muted); margin: 10px 0 0; }
+  .hero p { text-wrap: balance; word-break: keep-all; overflow-wrap: anywhere; }
+  .badges { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 20px; }
+  .badge { padding: 4px 14px; border-radius: 999px; background: var(--ink); color: var(--bg); font-size: .9rem; font-weight: 700; }
+  .cta { margin: 22px 0 0; }
+  .cta a { display: inline-block; padding: 12px 28px; border-radius: 999px; background: var(--accent); color: #fff; font-weight: 900; text-decoration: none; }
+  main { max-width: 860px; margin: 0 auto; padding: 0 16px 48px; }
+  h2 { font-size: 1.4rem; font-weight: 900; text-align: center; margin: 48px 0 16px; }
+  h2::after { content: ""; display: block; width: 44px; height: 4px; background: var(--accent); margin: 8px auto 0; border-radius: 2px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+  .card { background: var(--card); border-radius: 16px; padding: 20px; }
+  .card h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .card p { margin: 0; color: var(--muted); font-size: .95rem; }
+  .light { border-radius: 16px; padding: 18px 20px; color: #0B0B0B; }
+  .light h3 { margin: 0 0 4px; font-size: 1.15rem; }
+  .light p { margin: 0; font-size: .95rem; }
+  .light.ok { background: var(--ok); } .light.ok h3 { color: var(--ok-ink); }
+  .light.ask { background: var(--ask); } .light.ask h3 { color: var(--ask-ink); }
+  .light.bad { background: var(--bad); } .light.bad h3 { color: var(--bad-ink); }
+  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 20px; }
+  .step { text-align: center; }
+  .step img { width: 100%; max-width: 260px; height: auto; border-radius: 20px; border: 2px solid var(--ink); }
+  .step h3 { margin: 12px 0 2px; font-size: 1.05rem; }
+  .step p { margin: 0; color: var(--muted); font-size: .95rem; }
+  .note { background: var(--card); border-radius: 16px; padding: 20px; font-size: .95rem; }
+  .video { position: relative; width: 100%; max-width: 720px; margin: 0 auto; aspect-ratio: 16 / 9; border-radius: 16px; overflow: hidden; border: 2px solid var(--ink); background: #000; }
+  .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .caption { text-align: center; color: var(--muted); font-size: .85rem; margin-top: 12px; }
+  a { color: var(--accent); }
+  footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 24px 16px 40px; }
+  footer a { color: var(--muted); margin: 0 6px; }
+</style>
+</head>
+<body>
+<div class="top"><a href="/en/" hreflang="en">English</a> <a href="/" hreflang="ja" style="margin-left:6px">日本語</a></div>
+<section class="hero">
+  <div class="logo" role="img" aria-label="App Check का लोगो: नीली, पीली और लाल बत्ती वाली ट्रैफ़िक लाइट"><svg viewBox="0 0 156 60" aria-hidden="true"><rect x="2" y="2" width="152" height="56" rx="28" fill="#14171A" stroke="#6B7280" stroke-width="2"/><circle cx="32" cy="30" r="19" fill="#35B6F2"/><circle cx="78" cy="30" r="19" fill="#FFC400"/><circle cx="124" cy="30" r="19" fill="#F5190F"/><g fill="#fff" opacity=".45"><ellipse cx="26" cy="22" rx="6" ry="4"/><ellipse cx="72" cy="22" rx="6" ry="4"/><ellipse cx="118" cy="22" rx="6" ry="4"/></g></svg><span>App Check</span></div>
+  <h1><em>ट्रैफ़िक लाइट के रंगों से</em> अपने ऐप्स जाँचें</h1>
+  <p class="lead">एक नज़र में देखें — कौन-से ऐप्स इंस्टॉल करना आपको याद नहीं, कौन-से आप अब इस्तेमाल नहीं करते, और कहाँ एक ही तरह के कई ऐप्स जमा हैं।</p>
+  <div class="badges"><span class="badge">Android 9+</span><span class="badge">मुफ़्त (विज्ञापन के साथ)</span><span class="badge">Google Play पर उपलब्ध</span><span class="badge">ऐप की स्क्रीन अंग्रेज़ी में</span></div>
+  <p class="cta"><a href="https://play.google.com/store/apps/details?id=blue.application.check&amp;hl=hi">Google Play से डाउनलोड करें</a></p>
+</section>
+
+<main>
+  <h2>तीन रंग</h2>
+  <div class="grid">
+    <div class="light ok"><h3>सब ठीक (Good to go)</h3><p>वे ऐप्स जिन्हें आपने हाल में इस्तेमाल किया है, और वे जिन्हें आपने ‘जाँच लिया’ के रूप में चिह्नित किया है।</p></div>
+    <div class="light ask"><h3>क्या यह ठीक है? (Is this OK?)</h3><p>वे ऐप्स जिनके इस्तेमाल का कोई रिकॉर्ड नहीं है, जो 30 दिन या उससे ज़्यादा समय से इस्तेमाल नहीं हुए, और जो आपकी पिछली जाँच के बाद जुड़े हैं।</p></div>
+    <div class="light bad"><h3>सावधान! (Watch out!)</h3><p>वे ऐप्स जो Google Play से नहीं आए और जिन्हें कभी इस्तेमाल नहीं किया गया।</p></div>
+  </div>
+  <div class="note" style="margin-top:16px">
+    रंग <strong>सिर्फ़ तथ्यों के आधार पर</strong> तय होते हैं: ऐप कब जुड़ा, आख़िरी बार कब इस्तेमाल हुआ, और कहाँ से आया। ये यह तय नहीं करते कि कोई ऐप सुरक्षित है या नहीं (यह वायरस स्कैनर नहीं है)। हर ऐप के साथ उसके रंग का कारण दिखाया जाता है।
+  </div>
+
+  <h2>वीडियो देखें</h2>
+  <div class="video"><iframe src="https://www.youtube-nocookie.com/embed/U5Tg8FxuRMk" title="App Check का परिचय वीडियो" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+  <p class="caption"><a href="https://youtu.be/U5Tg8FxuRMk">YouTube पर देखें</a></p>
+
+  <h2>यह कैसे काम करता है</h2>
+  <div class="steps">
+    <div class="step"><img src="/en-shot-list.png" alt="लाल, पीले और हल्के नीले रंग में ऐप्स की सूची" width="540" height="1078" loading="lazy"><h3>पहले चिंता वाले ऐप्स देखें</h3><p>ऐप्स पहले लाल, फिर पीले, फिर नीले क्रम में दिखते हैं। पिछली बार के बाद जुड़े नए ऐप्स पर निशान लगा होता है।</p></div>
+    <div class="step"><img src="/en-shot-detail.png" alt="ऐप का विवरण: जुड़ने की तारीख़, आख़िरी इस्तेमाल, आकार, स्रोत" width="540" height="1078" loading="lazy"><h3>एक-एक करके फ़ैसला करें</h3><p>विवरण देखें, फिर ऐप को ‘जाँच लिया’ चिह्नित करें या अनइंस्टॉल कर दें।</p></div>
+    <div class="step"><img src="/en-shot-groups.png" alt="नक्शे और गेम जैसे प्रकारों के अनुसार समूहों में बँटे ऐप्स" width="540" height="1078" loading="lazy"><h3>प्रकार के अनुसार सँवारें</h3><p>एक ही तरह के ऐप्स की तुलना करें और जो इस्तेमाल नहीं होते उन्हें हटा दें।</p></div>
+    <div class="step"><img src="/en-shot-home.png" alt="होम स्क्रीन का सुझाया गया लेआउट" width="540" height="1078" loading="lazy"><h3>होम स्क्रीन के सुझाव</h3><p>सुझाव पाएँ कि पहले पेज पर कौन-से ऐप्स रखें और फ़ोल्डर कैसे बनाएँ।</p></div>
+  </div>
+  <p class="caption">स्क्रीन में नमूना ऐप्स दिखाए गए हैं। ऐप की स्क्रीन अंग्रेज़ी में है।</p>
+
+  <h2>यह क्या करता है</h2>
+  <div class="grid">
+    <div class="card"><h3>नए आए ऐप्स पर नज़र</h3><p>हर बार खोलने पर, पिछली जाँच के बाद जुड़े ऐप्स पर निशान लग जाता है, ताकि कुछ भी चुपचाप न घुस आए।</p></div>
+    <div class="card"><h3>हर ऐप का विवरण</h3><p>जुड़ने की तारीख़, आख़िरी इस्तेमाल, स्टोरेज का ब्योरा और स्रोत। आप Play Store का पेज या Android की सेटिंग भी खोल सकते हैं।</p></div>
+    <div class="card"><h3>एक जैसे ऐप्स देखें</h3><p>ऐप्स 13 प्रकारों में बँटे होते हैं, जैसे गेम, नक्शे और यात्रा, और पैसा। प्रकार का अंदाज़ा नाम से लगाया जाता है और आप उसे बदल सकते हैं।</p></div>
+    <div class="card"><h3>एक-एक करके अनइंस्टॉल</h3><p>ऐप को उसके विवरण वाली स्क्रीन से हटाएँ। Android हर बार आपसे पुष्टि माँगता है।</p></div>
+  </div>
+
+  <h2>कृपया ध्यान दें</h2>
+  <div class="note">
+    Android के काम करने के तरीक़े की वजह से यह ऐप आपकी होम स्क्रीन के आइकन खुद नहीं सजा सकता। सुझाए गए लेआउट को मार्गदर्शन की तरह इस्तेमाल करें और आइकन खुद लगाएँ। अनइंस्टॉल किए गए ऐप्स और उनका डेटा वापस नहीं लाया जा सकता।
+  </div>
+
+  <h2>गोपनीयता</h2>
+  <div class="note">
+    App Check आपके इंस्टॉल ऐप्स की सूची, उनके आख़िरी इस्तेमाल की तारीख़ और आकार सिर्फ़ आपके डिवाइस पर दिखाने के लिए पढ़ता है। यह जानकारी कभी कहीं नहीं भेजी जाती। ऐप में विज्ञापन (Google AdMob) दिखते हैं, लेकिन यह जानकारी विज्ञापन के लिए इस्तेमाल नहीं होती।
+    विवरण के लिए <a href="/en/privacy" hreflang="en">गोपनीयता नीति (अंग्रेज़ी में)</a> देखें।
+  </div>
+
+  <h2>संपर्क</h2>
+  <div class="note" style="text-align:center">
+    सुझाव और गड़बड़ी की जानकारी <a href="mailto:support@application.blue">support@application.blue</a> पर भेजें (हो सके तो अंग्रेज़ी में)।
+  </div>
+</main>
+
+<footer>
+  <a href="/hi/">होम</a> ・ <a href="/en/privacy" hreflang="en">गोपनीयता नीति (अंग्रेज़ी में)</a> ・ <a href="mailto:support@application.blue">संपर्क</a> ・ <a href="/en/" hreflang="en">English</a> ・ <a href="/" hreflang="ja">日本語</a>
+  <p class="services">हमारे ऐप्स: <a href="https://applications.sucks/hi/">applications.sucks</a> ・ <a href="https://application.blue/hi/">application.blue</a> ・ <a href="https://notification.sucks/">notification.sucks</a> ・ <a href="https://memoru.info/hi/">memoru.info</a></p>
+  <p>© 2026 CHUO KAIKEI K.K.</p>
+</footer>
+<script>
+/* Pass utm tags to the Google Play button. v1 (2026-12-11). No cookies, no storage, sends nothing. */
+(function () {
+  var KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'];
+  var q = new URLSearchParams(location.search);
+  var tag = {}, has = false;
+  function clean(v) { return String(v || '').replace(/[^A-Za-z0-9_.-]/g, '').slice(0, 50); }
+  KEYS.forEach(function (k) { var v = clean(q.get(k)); if (v) { tag[k] = v; has = true; } });
+  if (!has) {
+    var from = 'direct';
+    try { if (document.referrer) from = new URL(document.referrer).hostname.replace(/^www\./, ''); } catch (e) {}
+    if (from === location.hostname.replace(/^www\./, '')) from = 'direct';
+    tag = q.has('gclid')
+      ? { utm_source: 'google', utm_medium: 'paid', utm_campaign: 'ad_gclid' }
+      : { utm_source: 'site', utm_medium: 'none', utm_campaign: 'from_' + clean(from) };
+  }
+  var ref = KEYS.filter(function (k) { return tag[k]; })
+                .map(function (k) { return k + '=' + tag[k]; }).join('&');
+  function run() {
+    var links = document.querySelectorAll('a[href]');
+    for (var i = 0; i < links.length; i++) {
+      var a = links[i], u;
+      try { u = new URL(a.getAttribute('href'), location.href); } catch (e) { continue; }
+      if (u.hostname === 'play.google.com' && u.pathname.indexOf('/store/apps/details') === 0) {
+        u.searchParams.set('referrer', ref);
+        a.href = u.toString();
+      } else if (has && u.protocol.indexOf('http') === 0 &&
+                 u.hostname === location.hostname && u.pathname !== location.pathname) {
+        KEYS.forEach(function (k) { if (tag[k]) u.searchParams.set(k, tag[k]); });
+        a.href = u.toString();
+      }
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run);
+  else run();
+})();
+</script>
+</body>
+</html>
