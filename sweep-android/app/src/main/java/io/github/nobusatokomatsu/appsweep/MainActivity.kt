@@ -212,6 +212,14 @@ class MainActivity : ComponentActivity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
             addView(TextView(context).apply {
+                text = w.shareApp
+                textSize = 14f
+                setTypeface(Typeface.DEFAULT, Typeface.BOLD)
+                setTextColor(INK)
+                setPadding(dp(10), dp(6), dp(10), dp(10))
+                setOnClickListener { shareApp() }
+            })
+            addView(TextView(context).apply {
                 text = w.privacyPolicy
                 textSize = 12f
                 setTextColor(SUB)
@@ -405,6 +413,23 @@ class MainActivity : ComponentActivity() {
             }
             .setNegativeButton(w.dontAllow, null)
             .show()
+    }
+
+    /**
+     * 友だちに教える。スマホの共有メニューを開く（LINE や WhatsApp など、その人のスマホに入っているアプリが並ぶ）。
+     * 送るのは紹介の文とストアのリンクだけで、調べたアプリの情報は入れない
+     */
+    private fun shareApp() {
+        val send = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_SUBJECT, w.appName)
+            putExtra(Intent.EXTRA_TEXT, shareTextFor() + "\n" + SHARE_URL)
+        }
+        try {
+            startActivity(Intent.createChooser(send, w.shareTitle))
+        } catch (e: Exception) {
+            Toast.makeText(this, SHARE_URL, Toast.LENGTH_LONG).show()
+        }
     }
 
     private fun openPrivacyPolicy() {
@@ -619,6 +644,16 @@ class MainActivity : ComponentActivity() {
             setPadding(dp(16), dp(15), dp(16), dp(15))
             setOnClickListener { closeResult() }
         }, margins(dp(16), dp(18), dp(16), 0))
+        body.addView(TextView(this).apply {
+            text = w.shareApp
+            textSize = 15f
+            setTypeface(Typeface.DEFAULT, Typeface.BOLD)
+            setTextColor(INK)
+            gravity = Gravity.CENTER
+            background = roundRect(CARD, dp(24).toFloat(), dp(1), INK)
+            setPadding(dp(16), dp(12), dp(16), dp(12))
+            setOnClickListener { shareApp() }
+        }, margins(dp(16), dp(10), dp(16), 0))
 
         // 広告のまとまり。ボタンから十分はなし、線と「広告」の字で区切る。高さは先に確保しておく
         val adBox = FrameLayout(this).apply { minimumHeight = dp(250) }
