@@ -81,6 +81,10 @@ class MainActivity : ComponentActivity() {
     private lateinit var shares: ShareCount
     private lateinit var shareNote: TextView
     private lateinit var adSlot: LinearLayout
+
+    /** 「メモる」の紹介。この画面を開いてから一度でも入っていたら出さない（消した直後の人にすすめないため） */
+    private var memoruLink: View? = null
+    private var hadMemoru = false
     private var adStarted = false
     private var adChoicesLink: TextView? = null
 
@@ -101,6 +105,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         shares = ShareCount(this)
+        hadMemoru = hasMemoru(this)
         WindowCompat.setDecorFitsSystemWindows(window, false)
         frame = FrameLayout(this)
         mainView = buildUi()
@@ -441,6 +446,7 @@ class MainActivity : ComponentActivity() {
     private fun applyShares() {
         shareNote.text = w.shareNote(shares.left)
         resultNote?.text = w.shareNote(shares.left)
+        showMemoruIfNew()
         if (!shares.adFree || adSlot.childCount == 0) return
         adView?.destroy()
         adView = null
@@ -450,6 +456,12 @@ class MainActivity : ComponentActivity() {
         resultAdSection?.visibility = View.GONE
         adChoicesLink?.visibility = View.GONE
         Toast.makeText(this, w.shareThanks, Toast.LENGTH_LONG).show()
+    }
+
+    /** 「メモる」の紹介を出すか決める。入れている人と、広告を消した人には出さない */
+    private fun showMemoruIfNew() {
+        if (hasMemoru(this)) hadMemoru = true
+        memoruLink?.visibility = if (hadMemoru || shares.adFree) View.GONE else View.VISIBLE
     }
 
     /**
@@ -699,6 +711,18 @@ class MainActivity : ComponentActivity() {
             setPadding(dp(16), dp(6), dp(16), 0)
         }
         body.addView(resultNote)
+        memoruLink = TextView(this).apply {
+            text = w.memoru
+            textSize = 14f
+            setTextColor(INK)
+            gravity = Gravity.CENTER
+            setLineSpacing(dp(3).toFloat(), 1f)
+            background = roundRect(0xFFF2F2F2.toInt(), dp(10).toFloat())
+            setPadding(dp(12), dp(12), dp(12), dp(12))
+            setOnClickListener { openMemoru(this@MainActivity) }
+        }
+        body.addView(memoruLink, margins(dp(16), dp(20), dp(16), 0))
+        showMemoruIfNew()
 
         // 広告のまとまり。ボタンから十分はなし、線と「広告」の字で区切る。高さは先に確保しておく
         val adBox = FrameLayout(this).apply { minimumHeight = dp(250) }
@@ -763,6 +787,7 @@ class MainActivity : ComponentActivity() {
         resultAd = null
         resultAdSection = null
         resultNote = null
+        memoruLink = null
         resultView?.let { frame.removeView(it) }
         resultView = null
         mainView.visibility = View.VISIBLE

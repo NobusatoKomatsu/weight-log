@@ -100,6 +100,8 @@ class Words(
     /** あと何回で広告が消えるか（0 は、もう消えている） */
     val shareNote: (left: Int) -> String,
     val shareThanks: String,
+    /** 同じ作者のアプリ「メモる」の紹介 */
+    val memoru: String,
 )
 
 val JA = Words(
@@ -204,6 +206,7 @@ val JA = Words(
         else "シェアありがとうございます。広告なしで使えます"
     },
     shareThanks = "シェアありがとうございます。広告を消しました",
+    memoru = "同じ作者のアプリ「メモる」：話すだけで画面にメモ ›",
 )
 
 private fun plural(n: Long, one: String, many: String) = if (n == 1L) "$n $one" else "$n $many"
@@ -314,6 +317,7 @@ val EN = Words(
         }
     },
     shareThanks = "Thanks for sharing! The ads are now off.",
+    memoru = "From the same maker: memoru, notes on your screen ›",
 )
 
 fun wordsFor(locale: Locale = Locale.getDefault()): Words = if (locale.language == "ja") JA else EN
