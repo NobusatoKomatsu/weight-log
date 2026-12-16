@@ -84,6 +84,60 @@
   <p class="lead">एक नज़र में देखें — कौन-से ऐप्स इंस्टॉल करना आपको याद नहीं, कौन-से आप अब इस्तेमाल नहीं करते, और कहाँ एक ही तरह के कई ऐप्स जमा हैं।</p>
   <div class="badges"><span class="badge">Android 9+</span><span class="badge">मुफ़्त (विज्ञापन के साथ)</span><span class="badge">Google Play पर उपलब्ध</span><span class="badge">ऐप की स्क्रीन अंग्रेज़ी में</span></div>
   <p class="cta"><a href="https://play.google.com/store/apps/details?id=blue.application.check&amp;hl=hi">Google Play से डाउनलोड करें</a></p>
+  <style>
+  .share { margin: 18px auto 0; }
+  .share .share-title { margin: 0 0 4px; font-size: .9rem; font-weight: 700; }
+  .share .share-row { display: block; margin: 0 -2px; }
+  .share .share-btn { display: inline-flex; align-items: center; min-height: 40px; margin: 4px 2px; padding: 8px 16px; border: 0; border-radius: 999px; font-family: inherit; font-size: .9rem; font-weight: 700; line-height: 1.2; text-decoration: none; cursor: pointer; background: #E4E7EB; color: #0B0B0B; }
+  .share .share-btn[hidden] { display: none; }
+  .share .s-line { background: #06C755; color: #0B0B0B; }
+  .share .s-whatsapp { background: #25D366; color: #0B0B0B; }
+  .share .s-telegram { background: #229ED9; color: #0B0B0B; }
+  .share .s-facebook { background: #1877F2; color: #fff; }
+  .share .s-x { background: #000; color: #fff; box-shadow: inset 0 0 0 1px #6B7280; }
+  </style>
+  <div class="share" id="share">
+    <p class="share-title">दोस्त को बताएँ</p>
+    <div class="share-row">
+      <a class="share-btn s-whatsapp" data-app="whatsapp" href="https://wa.me/?text=App%20Check%3A%20%E0%A4%86%E0%A4%AA%E0%A4%95%E0%A5%87%20%E0%A4%AB%E0%A4%BC%E0%A5%8B%E0%A4%A8%20%E0%A4%95%E0%A5%87%20%E0%A4%90%E0%A4%AA%E0%A5%8D%E0%A4%B8%20%E0%A4%95%E0%A5%8B%20%E0%A4%9F%E0%A5%8D%E0%A4%B0%E0%A5%88%E0%A4%AB%E0%A4%BC%E0%A4%BF%E0%A4%95%20%E0%A4%B2%E0%A4%BE%E0%A4%87%E0%A4%9F%20%E0%A4%95%E0%A5%87%20%E0%A4%B0%E0%A4%82%E0%A4%97%E0%A5%8B%E0%A4%82%20%E0%A4%AE%E0%A5%87%E0%A4%82%20%E0%A4%A6%E0%A4%BF%E0%A4%96%E0%A4%BE%E0%A4%A4%E0%A4%BE%20%E0%A4%B9%E0%A5%88%E0%A5%A4%20%E0%A4%9C%E0%A5%8B%20%E0%A4%90%E0%A4%AA%E0%A5%8D%E0%A4%B8%20%E0%A4%86%E0%A4%AA%20%E0%A4%87%E0%A4%B8%E0%A5%8D%E0%A4%A4%E0%A5%87%E0%A4%AE%E0%A4%BE%E0%A4%B2%20%E0%A4%A8%E0%A4%B9%E0%A5%80%E0%A4%82%20%E0%A4%95%E0%A4%B0%E0%A4%A4%E0%A5%87%20%E0%A4%AF%E0%A4%BE%20%E0%A4%9C%E0%A4%BF%E0%A4%A8%E0%A5%8D%E0%A4%B9%E0%A5%87%E0%A4%82%20%E0%A4%87%E0%A4%82%E0%A4%B8%E0%A5%8D%E0%A4%9F%E0%A5%89%E0%A4%B2%20%E0%A4%95%E0%A4%B0%E0%A4%A8%E0%A4%BE%20%E0%A4%AF%E0%A4%BE%E0%A4%A6%20%E0%A4%A8%E0%A4%B9%E0%A5%80%E0%A4%82%2C%20%E0%A4%B5%E0%A5%87%20%E0%A4%A4%E0%A5%81%E0%A4%B0%E0%A4%82%E0%A4%A4%20%E0%A4%A6%E0%A4%BF%E0%A4%96%20%E0%A4%9C%E0%A4%BE%E0%A4%A4%E0%A5%87%20%E0%A4%B9%E0%A5%88%E0%A4%82%E0%A5%A4%0Ahttps%3A%2F%2Fapplication.blue%2Fhi%2F%3Futm_source%3Dshare%26utm_campaign%3Dwhatsapp" target="_blank" rel="noopener">WhatsApp</a>
+      <a class="share-btn s-telegram" data-app="telegram" href="https://t.me/share/url?url=https%3A%2F%2Fapplication.blue%2Fhi%2F%3Futm_source%3Dshare%26utm_campaign%3Dtelegram&amp;text=App%20Check%3A%20%E0%A4%86%E0%A4%AA%E0%A4%95%E0%A5%87%20%E0%A4%AB%E0%A4%BC%E0%A5%8B%E0%A4%A8%20%E0%A4%95%E0%A5%87%20%E0%A4%90%E0%A4%AA%E0%A5%8D%E0%A4%B8%20%E0%A4%95%E0%A5%8B%20%E0%A4%9F%E0%A5%8D%E0%A4%B0%E0%A5%88%E0%A4%AB%E0%A4%BC%E0%A4%BF%E0%A4%95%20%E0%A4%B2%E0%A4%BE%E0%A4%87%E0%A4%9F%20%E0%A4%95%E0%A5%87%20%E0%A4%B0%E0%A4%82%E0%A4%97%E0%A5%8B%E0%A4%82%20%E0%A4%AE%E0%A5%87%E0%A4%82%20%E0%A4%A6%E0%A4%BF%E0%A4%96%E0%A4%BE%E0%A4%A4%E0%A4%BE%20%E0%A4%B9%E0%A5%88%E0%A5%A4%20%E0%A4%9C%E0%A5%8B%20%E0%A4%90%E0%A4%AA%E0%A5%8D%E0%A4%B8%20%E0%A4%86%E0%A4%AA%20%E0%A4%87%E0%A4%B8%E0%A5%8D%E0%A4%A4%E0%A5%87%E0%A4%AE%E0%A4%BE%E0%A4%B2%20%E0%A4%A8%E0%A4%B9%E0%A5%80%E0%A4%82%20%E0%A4%95%E0%A4%B0%E0%A4%A4%E0%A5%87%20%E0%A4%AF%E0%A4%BE%20%E0%A4%9C%E0%A4%BF%E0%A4%A8%E0%A5%8D%E0%A4%B9%E0%A5%87%E0%A4%82%20%E0%A4%87%E0%A4%82%E0%A4%B8%E0%A5%8D%E0%A4%9F%E0%A5%89%E0%A4%B2%20%E0%A4%95%E0%A4%B0%E0%A4%A8%E0%A4%BE%20%E0%A4%AF%E0%A4%BE%E0%A4%A6%20%E0%A4%A8%E0%A4%B9%E0%A5%80%E0%A4%82%2C%20%E0%A4%B5%E0%A5%87%20%E0%A4%A4%E0%A5%81%E0%A4%B0%E0%A4%82%E0%A4%A4%20%E0%A4%A6%E0%A4%BF%E0%A4%96%20%E0%A4%9C%E0%A4%BE%E0%A4%A4%E0%A5%87%20%E0%A4%B9%E0%A5%88%E0%A4%82%E0%A5%A4" target="_blank" rel="noopener">Telegram</a>
+      <a class="share-btn s-facebook" data-app="facebook" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fapplication.blue%2Fhi%2F%3Futm_source%3Dshare%26utm_campaign%3Dfacebook" target="_blank" rel="noopener">Facebook</a>
+      <a class="share-btn s-sms" data-app="sms" href="sms:?&amp;body=App%20Check%3A%20%E0%A4%86%E0%A4%AA%E0%A4%95%E0%A5%87%20%E0%A4%AB%E0%A4%BC%E0%A5%8B%E0%A4%A8%20%E0%A4%95%E0%A5%87%20%E0%A4%90%E0%A4%AA%E0%A5%8D%E0%A4%B8%20%E0%A4%95%E0%A5%8B%20%E0%A4%9F%E0%A5%8D%E0%A4%B0%E0%A5%88%E0%A4%AB%E0%A4%BC%E0%A4%BF%E0%A4%95%20%E0%A4%B2%E0%A4%BE%E0%A4%87%E0%A4%9F%20%E0%A4%95%E0%A5%87%20%E0%A4%B0%E0%A4%82%E0%A4%97%E0%A5%8B%E0%A4%82%20%E0%A4%AE%E0%A5%87%E0%A4%82%20%E0%A4%A6%E0%A4%BF%E0%A4%96%E0%A4%BE%E0%A4%A4%E0%A4%BE%20%E0%A4%B9%E0%A5%88%E0%A5%A4%20%E0%A4%9C%E0%A5%8B%20%E0%A4%90%E0%A4%AA%E0%A5%8D%E0%A4%B8%20%E0%A4%86%E0%A4%AA%20%E0%A4%87%E0%A4%B8%E0%A5%8D%E0%A4%A4%E0%A5%87%E0%A4%AE%E0%A4%BE%E0%A4%B2%20%E0%A4%A8%E0%A4%B9%E0%A5%80%E0%A4%82%20%E0%A4%95%E0%A4%B0%E0%A4%A4%E0%A5%87%20%E0%A4%AF%E0%A4%BE%20%E0%A4%9C%E0%A4%BF%E0%A4%A8%E0%A5%8D%E0%A4%B9%E0%A5%87%E0%A4%82%20%E0%A4%87%E0%A4%82%E0%A4%B8%E0%A5%8D%E0%A4%9F%E0%A5%89%E0%A4%B2%20%E0%A4%95%E0%A4%B0%E0%A4%A8%E0%A4%BE%20%E0%A4%AF%E0%A4%BE%E0%A4%A6%20%E0%A4%A8%E0%A4%B9%E0%A5%80%E0%A4%82%2C%20%E0%A4%B5%E0%A5%87%20%E0%A4%A4%E0%A5%81%E0%A4%B0%E0%A4%82%E0%A4%A4%20%E0%A4%A6%E0%A4%BF%E0%A4%96%20%E0%A4%9C%E0%A4%BE%E0%A4%A4%E0%A5%87%20%E0%A4%B9%E0%A5%88%E0%A4%82%E0%A5%A4%0Ahttps%3A%2F%2Fapplication.blue%2Fhi%2F%3Futm_source%3Dshare%26utm_campaign%3Dsms">SMS</a>
+      <a class="share-btn s-mail" data-app="mail" href="mailto:?subject=App%20Check%20%E2%80%94%20%E0%A4%9F%E0%A5%8D%E0%A4%B0%E0%A5%88%E0%A4%AB%E0%A4%BC%E0%A4%BF%E0%A4%95%20%E0%A4%B2%E0%A4%BE%E0%A4%87%E0%A4%9F%20%E0%A4%95%E0%A5%87%20%E0%A4%B0%E0%A4%82%E0%A4%97%E0%A5%8B%E0%A4%82%20%E0%A4%AE%E0%A5%87%E0%A4%82%20%E0%A4%86%E0%A4%AA%E0%A4%95%E0%A5%87%20%E0%A4%90%E0%A4%AA%E0%A5%8D%E0%A4%B8&amp;body=App%20Check%3A%20%E0%A4%86%E0%A4%AA%E0%A4%95%E0%A5%87%20%E0%A4%AB%E0%A4%BC%E0%A5%8B%E0%A4%A8%20%E0%A4%95%E0%A5%87%20%E0%A4%90%E0%A4%AA%E0%A5%8D%E0%A4%B8%20%E0%A4%95%E0%A5%8B%20%E0%A4%9F%E0%A5%8D%E0%A4%B0%E0%A5%88%E0%A4%AB%E0%A4%BC%E0%A4%BF%E0%A4%95%20%E0%A4%B2%E0%A4%BE%E0%A4%87%E0%A4%9F%20%E0%A4%95%E0%A5%87%20%E0%A4%B0%E0%A4%82%E0%A4%97%E0%A5%8B%E0%A4%82%20%E0%A4%AE%E0%A5%87%E0%A4%82%20%E0%A4%A6%E0%A4%BF%E0%A4%96%E0%A4%BE%E0%A4%A4%E0%A4%BE%20%E0%A4%B9%E0%A5%88%E0%A5%A4%20%E0%A4%9C%E0%A5%8B%20%E0%A4%90%E0%A4%AA%E0%A5%8D%E0%A4%B8%20%E0%A4%86%E0%A4%AA%20%E0%A4%87%E0%A4%B8%E0%A5%8D%E0%A4%A4%E0%A5%87%E0%A4%AE%E0%A4%BE%E0%A4%B2%20%E0%A4%A8%E0%A4%B9%E0%A5%80%E0%A4%82%20%E0%A4%95%E0%A4%B0%E0%A4%A4%E0%A5%87%20%E0%A4%AF%E0%A4%BE%20%E0%A4%9C%E0%A4%BF%E0%A4%A8%E0%A5%8D%E0%A4%B9%E0%A5%87%E0%A4%82%20%E0%A4%87%E0%A4%82%E0%A4%B8%E0%A5%8D%E0%A4%9F%E0%A5%89%E0%A4%B2%20%E0%A4%95%E0%A4%B0%E0%A4%A8%E0%A4%BE%20%E0%A4%AF%E0%A4%BE%E0%A4%A6%20%E0%A4%A8%E0%A4%B9%E0%A5%80%E0%A4%82%2C%20%E0%A4%B5%E0%A5%87%20%E0%A4%A4%E0%A5%81%E0%A4%B0%E0%A4%82%E0%A4%A4%20%E0%A4%A6%E0%A4%BF%E0%A4%96%20%E0%A4%9C%E0%A4%BE%E0%A4%A4%E0%A5%87%20%E0%A4%B9%E0%A5%88%E0%A4%82%E0%A5%A4%0Ahttps%3A%2F%2Fapplication.blue%2Fhi%2F%3Futm_source%3Dshare%26utm_campaign%3Dmail">ईमेल</a>
+      <button type="button" class="share-btn s-native" hidden>और ऐप्स</button>
+      <button type="button" class="share-btn s-copy" data-done="कॉपी हो गया">लिंक कॉपी करें</button>
+    </div>
+  </div>
+  <script>
+  /* Tell a friend. v2 (2026-12-16). Puts the app people use in their region first. No cookies, no storage, sends nothing by itself. */
+  (function () {
+    var box = document.getElementById('share'), row = box.querySelector('.share-row');
+    var d = {"title": "App Check — ट्रैफ़िक लाइट के रंगों में आपके ऐप्स", "text": "App Check: आपके फ़ोन के ऐप्स को ट्रैफ़िक लाइट के रंगों में दिखाता है। जो ऐप्स आप इस्तेमाल नहीं करते या जिन्हें इंस्टॉल करना याद नहीं, वे तुरंत दिख जाते हैं।", "url": "https://application.blue/hi/?utm_source=share&utm_campaign="};
+    function pick(k) { return row.querySelector('.s-' + k); }
+    function first(k) { var b = pick(k); if (b) { b.hidden = false; row.insertBefore(b, row.firstChild); } }
+    function log(k) { if (typeof track === 'function') track('share', { method: k, content_type: 'site' }); }
+    var native = pick('native'), copy = pick('copy');
+    if (navigator.share) {
+      native.hidden = false;
+      native.onclick = function () { log('native'); navigator.share({ title: d.title, text: d.text, url: d.url + 'more' }).catch(function () {}); };
+    }
+    copy.onclick = function () {
+      navigator.clipboard.writeText(d.url + 'copy').then(function () {
+        log('copy');
+        var o = copy.textContent; copy.textContent = copy.getAttribute('data-done');
+        setTimeout(function () { copy.textContent = o; }, 2000);
+      });
+    };
+    row.addEventListener('click', function (e) { var a = e.target.closest('a[data-app]'); if (a) log(a.getAttribute('data-app')); });
+    if (document.documentElement.lang === 'en') {
+      var z = '';
+      try { z = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+      if (/^Asia\/(Tokyo|Bangkok|Taipei)$/.test(z)) first('line');
+      else if (/^(America\/(New_York|Detroit|Chicago|Denver|Boise|Phoenix|Los_Angeles|Anchorage|Juneau|Toronto|Vancouver|Edmonton|Winnipeg|Halifax|Regina|St_Johns|(Indiana|Kentucky|North_Dakota)\/.+)|Pacific\/Honolulu)$/.test(z)) first('sms');
+      else if (/^Asia\/(Seoul|Ho_Chi_Minh|Saigon)$/.test(z) && navigator.share) first('native');
+    }
+  })();
+  </script>
 </section>
 
 <main>
