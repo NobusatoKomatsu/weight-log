@@ -100,6 +100,59 @@
   <p class="lead">残すアプリはそのまま。<wbr>チェックを外したものだけ、<wbr>確認してから削除します。</p>
   <div class="badges"><span class="badge">Android 9 以上</span><span class="badge">無料（広告あり）</span><span class="badge">Google Play で配信中</span></div>
   <p class="cta"><a href="https://play.google.com/store/apps/details?id=sucks.applications.sweep&hl=ja">Google Play で入手</a></p>
+  <style>
+  .share { margin: 18px auto 0; }
+  .share .share-title { margin: 0 0 4px; font-size: .9rem; font-weight: 700; }
+  .share .share-row { display: block; margin: 0 -2px; }
+  .share .share-btn { display: inline-flex; align-items: center; min-height: 40px; margin: 4px 2px; padding: 8px 16px; border: 0; border-radius: 999px; font-family: inherit; font-size: .9rem; font-weight: 700; line-height: 1.2; text-decoration: none; cursor: pointer; background: #E4E7EB; color: #0B0B0B; }
+  .share .share-btn[hidden] { display: none; }
+  .share .s-line { background: #06C755; color: #0B0B0B; }
+  .share .s-whatsapp { background: #25D366; color: #0B0B0B; }
+  .share .s-telegram { background: #229ED9; color: #0B0B0B; }
+  .share .s-facebook { background: #1877F2; color: #fff; }
+  .share .s-x { background: #000; color: #fff; box-shadow: inset 0 0 0 1px #6B7280; }
+  </style>
+  <div class="share" id="share">
+    <p class="share-title">友だちに教える</p>
+    <div class="share-row">
+      <a class="share-btn s-line" data-app="line" href="https://line.me/R/share?text=%E3%81%84%E3%82%89%E3%81%AA%E3%81%84%E3%82%A2%E3%83%97%E3%83%AA%E3%81%AE%E3%83%81%E3%82%A7%E3%83%83%E3%82%AF%E3%82%92%E5%A4%96%E3%81%97%E3%81%A6%E3%80%81%E3%81%BE%E3%81%A8%E3%82%81%E3%81%A6%E5%89%8A%E9%99%A4%E3%81%A7%E3%81%8D%E3%82%8B%E3%82%A2%E3%83%97%E3%83%AA%E3%80%8C%E3%82%A2%E3%83%97%E3%83%AA%E4%B8%80%E6%8E%83%E3%80%8D%E3%80%82%E4%BD%BF%E3%81%A3%E3%81%A6%E3%81%84%E3%81%AA%E3%81%84%E3%82%A2%E3%83%97%E3%83%AA%E3%81%8C%E3%81%B2%E3%81%A8%E7%9B%AE%E3%81%A7%E3%82%8F%E3%81%8B%E3%82%8A%E3%81%BE%E3%81%99%E3%80%82%0Ahttps%3A%2F%2Fapplications.sucks%2F%3Futm_source%3Dshare%26utm_campaign%3Dline" target="_blank" rel="noopener">LINE</a>
+      <a class="share-btn s-x" data-app="x" href="https://x.com/intent/post?text=%E3%81%84%E3%82%89%E3%81%AA%E3%81%84%E3%82%A2%E3%83%97%E3%83%AA%E3%81%AE%E3%83%81%E3%82%A7%E3%83%83%E3%82%AF%E3%82%92%E5%A4%96%E3%81%97%E3%81%A6%E3%80%81%E3%81%BE%E3%81%A8%E3%82%81%E3%81%A6%E5%89%8A%E9%99%A4%E3%81%A7%E3%81%8D%E3%82%8B%E3%82%A2%E3%83%97%E3%83%AA%E3%80%8C%E3%82%A2%E3%83%97%E3%83%AA%E4%B8%80%E6%8E%83%E3%80%8D%E3%80%82%E4%BD%BF%E3%81%A3%E3%81%A6%E3%81%84%E3%81%AA%E3%81%84%E3%82%A2%E3%83%97%E3%83%AA%E3%81%8C%E3%81%B2%E3%81%A8%E7%9B%AE%E3%81%A7%E3%82%8F%E3%81%8B%E3%82%8A%E3%81%BE%E3%81%99%E3%80%82&amp;url=https%3A%2F%2Fapplications.sucks%2F%3Futm_source%3Dshare%26utm_campaign%3Dx" target="_blank" rel="noopener">X</a>
+      <a class="share-btn s-facebook" data-app="facebook" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fapplications.sucks%2F%3Futm_source%3Dshare%26utm_campaign%3Dfacebook" target="_blank" rel="noopener">Facebook</a>
+      <a class="share-btn s-mail" data-app="mail" href="mailto:?subject=%E3%82%A2%E3%83%97%E3%83%AA%E4%B8%80%E6%8E%83%20%E2%94%80%20%E3%81%84%E3%82%89%E3%81%AA%E3%81%84%E3%82%A2%E3%83%97%E3%83%AA%E3%82%92%E3%81%BE%E3%81%A8%E3%82%81%E3%81%A6%E5%89%8A%E9%99%A4&amp;body=%E3%81%84%E3%82%89%E3%81%AA%E3%81%84%E3%82%A2%E3%83%97%E3%83%AA%E3%81%AE%E3%83%81%E3%82%A7%E3%83%83%E3%82%AF%E3%82%92%E5%A4%96%E3%81%97%E3%81%A6%E3%80%81%E3%81%BE%E3%81%A8%E3%82%81%E3%81%A6%E5%89%8A%E9%99%A4%E3%81%A7%E3%81%8D%E3%82%8B%E3%82%A2%E3%83%97%E3%83%AA%E3%80%8C%E3%82%A2%E3%83%97%E3%83%AA%E4%B8%80%E6%8E%83%E3%80%8D%E3%80%82%E4%BD%BF%E3%81%A3%E3%81%A6%E3%81%84%E3%81%AA%E3%81%84%E3%82%A2%E3%83%97%E3%83%AA%E3%81%8C%E3%81%B2%E3%81%A8%E7%9B%AE%E3%81%A7%E3%82%8F%E3%81%8B%E3%82%8A%E3%81%BE%E3%81%99%E3%80%82%0Ahttps%3A%2F%2Fapplications.sucks%2F%3Futm_source%3Dshare%26utm_campaign%3Dmail">メール</a>
+      <button type="button" class="share-btn s-native" hidden>ほかのアプリ</button>
+      <button type="button" class="share-btn s-copy" data-done="コピーしました">リンクをコピー</button>
+    </div>
+  </div>
+  <script>
+  /* Tell a friend. v2 (2026-12-16). Puts the app people use in their region first. No cookies, no storage, sends nothing by itself. */
+  (function () {
+    var box = document.getElementById('share'), row = box.querySelector('.share-row');
+    var d = {"title": "アプリ一掃 ─ いらないアプリをまとめて削除", "text": "いらないアプリのチェックを外して、まとめて削除できるアプリ「アプリ一掃」。使っていないアプリがひと目でわかります。", "url": "https://applications.sucks/?utm_source=share&utm_campaign="};
+    function pick(k) { return row.querySelector('.s-' + k); }
+    function first(k) { var b = pick(k); if (b) { b.hidden = false; row.insertBefore(b, row.firstChild); } }
+    function log(k) { if (typeof track === 'function') track('share', { method: k, content_type: 'site' }); }
+    var native = pick('native'), copy = pick('copy');
+    if (navigator.share) {
+      native.hidden = false;
+      native.onclick = function () { log('native'); navigator.share({ title: d.title, text: d.text, url: d.url + 'more' }).catch(function () {}); };
+    }
+    copy.onclick = function () {
+      navigator.clipboard.writeText(d.url + 'copy').then(function () {
+        log('copy');
+        var o = copy.textContent; copy.textContent = copy.getAttribute('data-done');
+        setTimeout(function () { copy.textContent = o; }, 2000);
+      });
+    };
+    row.addEventListener('click', function (e) { var a = e.target.closest('a[data-app]'); if (a) log(a.getAttribute('data-app')); });
+    if (document.documentElement.lang === 'en') {
+      var z = '';
+      try { z = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+      if (/^Asia\/(Tokyo|Bangkok|Taipei)$/.test(z)) first('line');
+      else if (/^(America\/(New_York|Detroit|Chicago|Denver|Boise|Phoenix|Los_Angeles|Anchorage|Juneau|Toronto|Vancouver|Edmonton|Winnipeg|Halifax|Regina|St_Johns|(Indiana|Kentucky|North_Dakota)\/.+)|Pacific\/Honolulu)$/.test(z)) first('sms');
+      else if (/^Asia\/(Seoul|Ho_Chi_Minh|Saigon)$/.test(z) && navigator.share) first('native');
+    }
+  })();
+  </script>
 </section>
 
 <main>
