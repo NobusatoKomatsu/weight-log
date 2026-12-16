@@ -72,6 +72,9 @@ class Words(
     val shareApp: String,
     val shareTitle: String,
     val shareText: String,
+    /** あと何回で広告が消えるか（0 は、もう消えている） */
+    val shareNote: (left: Int) -> String,
+    val shareThanks: String,
 )
 
 val JA = Words(
@@ -140,6 +143,11 @@ val JA = Words(
     shareApp = "友だちに教える",
     shareTitle = "「アプリ一掃」を送る",
     shareText = "いらないアプリのチェックを外して、まとめて削除できるアプリ「アプリ一掃」。使っていないアプリがひと目でわかります。",
+    shareNote = { n ->
+        if (n > 0) "あと${n}回「友だちに教える」を使うと、広告が消えます"
+        else "シェアありがとうございます。広告なしで使えます"
+    },
+    shareThanks = "シェアありがとうございます。広告を消しました",
 )
 
 val EN = Words(
@@ -208,6 +216,14 @@ val EN = Words(
     shareApp = "Tell a friend",
     shareTitle = "Share App Sweep",
     shareText = "App Sweep: untick the apps you don't need and uninstall them in one go. It also shows which ones you no longer use.",
+    shareNote = { n ->
+        when (n) {
+            0 -> "Thanks for sharing. The ads are off."
+            1 -> "Share 1 more time to turn off the ads"
+            else -> "Share $n more times to turn off the ads"
+        }
+    },
+    shareThanks = "Thanks for sharing! The ads are now off.",
 )
 
 /** スマホの言語に合わせた文言 */
