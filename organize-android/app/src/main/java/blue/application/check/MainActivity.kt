@@ -74,12 +74,17 @@ class MainActivity : ComponentActivity() {
     private lateinit var shareNote: TextView
     private lateinit var adSlot: LinearLayout
 
+    /** 「メモる」の紹介。この画面を開いてから一度でも入っていたら出さない（消した直後の人にすすめないため） */
+    private var memoruLink: View? = null
+    private var hadMemoru = false
+
     private val uninstaller =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { afterUninstall() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         shares = ShareCount(this)
+        hadMemoru = hasMemoru(this)
         store = Store(this)
         groupOverrides = store.groups
         WindowCompat.setDecorFitsSystemWindows(window, false)
@@ -228,6 +233,16 @@ class MainActivity : ComponentActivity() {
             setPadding(dp(16), 0, dp(16), dp(10))
         }
         root.addView(shareNote)
+        memoruLink = TextView(this).apply {
+            text = w.memoru
+            textSize = 12f
+            setTextColor(ACCENT)
+            gravity = Gravity.CENTER
+            setPadding(dp(16), dp(4), dp(16), dp(12))
+            setOnClickListener { openMemoru(this@MainActivity) }
+        }
+        root.addView(memoruLink)
+        showMemoruIfNew()
 
         if (!shares.adFree) addAdBanner(adSlot)
         return root
@@ -501,11 +516,18 @@ class MainActivity : ComponentActivity() {
     /** 「友だちに教える」の回数を画面に反映する。決まった回数になっていたら、出ている広告を片づける */
     private fun applyShares() {
         shareNote.text = w.shareNote(shares.left)
+        showMemoruIfNew()
         if (!shares.adFree || adSlot.childCount == 0) return
         adView?.destroy()
         adView = null
         adSlot.removeAllViews()
         Toast.makeText(this, w.shareThanks, Toast.LENGTH_LONG).show()
+    }
+
+    /** 「メモる」の紹介を出すか決める。入れている人と、広告を消した人には出さない */
+    private fun showMemoruIfNew() {
+        if (hasMemoru(this)) hadMemoru = true
+        memoruLink?.visibility = if (hadMemoru || shares.adFree) View.GONE else View.VISIBLE
     }
 
     /**
