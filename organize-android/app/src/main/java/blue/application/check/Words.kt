@@ -97,6 +97,9 @@ class Words(
     val shareApp: String,
     val shareTitle: String,
     val shareText: String,
+    /** あと何回で広告が消えるか（0 は、もう消えている） */
+    val shareNote: (left: Int) -> String,
+    val shareThanks: String,
 )
 
 val JA = Words(
@@ -196,6 +199,11 @@ val JA = Words(
     shareApp = "友だちに教える",
     shareTitle = "「アプリ整理」を送る",
     shareText = "入っているアプリを、信号の色で点検できるアプリ「アプリ整理」。覚えのないアプリや、使っていないアプリがひと目でわかります。",
+    shareNote = { n ->
+        if (n > 0) "あと${n}回「友だちに教える」を使うと、広告が消えます"
+        else "シェアありがとうございます。広告なしで使えます"
+    },
+    shareThanks = "シェアありがとうございます。広告を消しました",
 )
 
 private fun plural(n: Long, one: String, many: String) = if (n == 1L) "$n $one" else "$n $many"
@@ -298,6 +306,14 @@ val EN = Words(
     shareApp = "Tell a friend",
     shareTitle = "Share App Check",
     shareText = "App Check shows your installed apps in traffic-light colours, so you can spot the ones you don't use or don't remember installing.",
+    shareNote = { n ->
+        when (n) {
+            0 -> "Thanks for sharing. The ads are off."
+            1 -> "Share 1 more time to turn off the ads"
+            else -> "Share $n more times to turn off the ads"
+        }
+    },
+    shareThanks = "Thanks for sharing! The ads are now off.",
 )
 
 fun wordsFor(locale: Locale = Locale.getDefault()): Words = if (locale.language == "ja") JA else EN
