@@ -39,5 +39,10 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- 「友だちに教える」で送り先が選ばれた回数を数える（ほかのアプリからは呼べない） -->
+        <receiver
+            android:name=".ShareReceiver"
+            android:exported="false" />
     </application>
 </manifest>

@@ -23,6 +23,7 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.view.WindowCompat
+import androidx.lifecycle.Lifecycle
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.AdSize
 import com.google.android.gms.ads.AdView
@@ -68,21 +69,30 @@ class MainActivity : ComponentActivity() {
     private val adapter = RowAdapter()
     private var adView: AdView? = null
 
+    /** 「友だちに教える」の回数。決まった回数になったら広告を出さない */
+    private lateinit var shares: ShareCount
+    private lateinit var shareNote: TextView
+    private lateinit var adSlot: LinearLayout
+
     private val uninstaller =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { afterUninstall() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        shares = ShareCount(this)
         store = Store(this)
         groupOverrides = store.groups
         WindowCompat.setDecorFitsSystemWindows(window, false)
         setContentView(buildUi())
         render()
+        // 開いたまま回数が変わったとき（閉じているあいだの分は onResume で反映する）
+        shares.watch { if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) applyShares() }
     }
 
     override fun onResume() {
         super.onResume()
         adView?.resume()
+        applyShares()
         reload()
     }
 
@@ -93,6 +103,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onDestroy() {
         adView?.destroy()
+        shares.unwatch()
         super.onDestroy()
         io.shutdownNow()
     }
@@ -119,7 +130,7 @@ class MainActivity : ComponentActivity() {
         }
         root.addView(summary)
         // 広告の場所。中身は、画面の部品が全部そろってから入れる
-        val adSlot = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        adSlot = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         root.addView(adSlot)
 
         usageBanner = banner(
@@ -189,16 +200,36 @@ class MainActivity : ComponentActivity() {
             setPadding(dp(16), dp(6), dp(16), 0)
         }
         root.addView(hint)
-        root.addView(TextView(this).apply {
-            text = w.privacyPolicy
+        root.addView(LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            addView(TextView(context).apply {
+                text = w.shareApp
+                textSize = 14f
+                setTypeface(Typeface.DEFAULT, Typeface.BOLD)
+                setTextColor(ACCENT)
+                setPadding(dp(12), dp(10), dp(12), dp(12))
+                setOnClickListener { shareApp() }
+            })
+            addView(TextView(context).apply {
+                text = w.privacyPolicy
+                textSize = 12f
+                setTextColor(SUB)
+                setPadding(dp(12), dp(10), dp(12), dp(12))
+                setOnClickListener { openUrl(w.privacyUrl) }
+            })
+        })
+
+        shareNote = TextView(this).apply {
+            text = w.shareNote(shares.left)
             textSize = 12f
             setTextColor(SUB)
             gravity = Gravity.CENTER
-            setPadding(dp(16), dp(6), dp(16), dp(10))
-            setOnClickListener { openUrl(w.privacyUrl) }
-        })
+            setPadding(dp(16), 0, dp(16), dp(10))
+        }
+        root.addView(shareNote)
 
-        addAdBanner(adSlot)
+        if (!shares.adFree) addAdBanner(adSlot)
         return root
     }
 
@@ -249,7 +280,7 @@ class MainActivity : ComponentActivity() {
                     return@execute
                 }
                 runOnUiThread {
-                    if (isDestroyed) return@runOnUiThread
+                    if (isDestroyed || shares.adFree) return@runOnUiThread
                     try {
                         val view = AdView(this).apply {
                             adUnitId = BuildConfig.ADMOB_BANNER_ID
@@ -465,6 +496,33 @@ class MainActivity : ComponentActivity() {
             }
             .setNegativeButton(w.dontAllow, null)
             .show()
+    }
+
+    /** 「友だちに教える」の回数を画面に反映する。決まった回数になっていたら、出ている広告を片づける */
+    private fun applyShares() {
+        shareNote.text = w.shareNote(shares.left)
+        if (!shares.adFree || adSlot.childCount == 0) return
+        adView?.destroy()
+        adView = null
+        adSlot.removeAllViews()
+        Toast.makeText(this, w.shareThanks, Toast.LENGTH_LONG).show()
+    }
+
+    /**
+     * 友だちに教える。スマホの共有メニューを開く（LINE や WhatsApp など、その人のスマホに入っているアプリが並ぶ）。
+     * 送るのは紹介の文とストアのリンクだけで、調べたアプリの情報は入れない
+     */
+    private fun shareApp() {
+        val send = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_SUBJECT, w.appName)
+            putExtra(Intent.EXTRA_TEXT, shareTextFor() + "\n" + SHARE_URL)
+        }
+        try {
+            startActivity(Intent.createChooser(send, w.shareTitle, shareCallback(this)))
+        } catch (e: Exception) {
+            Toast.makeText(this, SHARE_URL, Toast.LENGTH_LONG).show()
+        }
     }
 
     private fun openUrl(url: String) {

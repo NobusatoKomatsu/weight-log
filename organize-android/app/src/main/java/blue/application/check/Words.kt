@@ -93,6 +93,13 @@ class Words(
     val deleteApp: String,
     val deleteFailed: String,
     val deleted: (label: String, size: String) -> String,
+    // 友だちに教える
+    val shareApp: String,
+    val shareTitle: String,
+    val shareText: String,
+    /** あと何回で広告が消えるか（0 は、もう消えている） */
+    val shareNote: (left: Int) -> String,
+    val shareThanks: String,
 )
 
 val JA = Words(
@@ -189,6 +196,14 @@ val JA = Words(
     deleteApp = "このアプリを削除する",
     deleteFailed = "削除の画面を開けませんでした",
     deleted = { label, size -> "「$label」を削除しました（約 $size 空きました）" },
+    shareApp = "友だちに教える",
+    shareTitle = "「アプリ整理」を送る",
+    shareText = "入っているアプリを、信号の色で点検できるアプリ「アプリ整理」。覚えのないアプリや、使っていないアプリがひと目でわかります。",
+    shareNote = { n ->
+        if (n > 0) "あと${n}回「友だちに教える」を使うと、広告が消えます"
+        else "シェアありがとうございます。広告なしで使えます"
+    },
+    shareThanks = "シェアありがとうございます。広告を消しました",
 )
 
 private fun plural(n: Long, one: String, many: String) = if (n == 1L) "$n $one" else "$n $many"
@@ -288,6 +303,31 @@ val EN = Words(
     deleteApp = "Uninstall this app",
     deleteFailed = "Couldn't open the uninstall screen",
     deleted = { label, size -> "Uninstalled \"$label\" (about $size freed)" },
+    shareApp = "Tell a friend",
+    shareTitle = "Share App Check",
+    shareText = "App Check shows your installed apps in traffic-light colours, so you can spot the ones you don't use or don't remember installing.",
+    shareNote = { n ->
+        when (n) {
+            0 -> "Thanks for sharing. The ads are off."
+            1 -> "Share 1 more time to turn off the ads"
+            else -> "Share $n more times to turn off the ads"
+        }
+    },
+    shareThanks = "Thanks for sharing! The ads are now off.",
 )
 
 fun wordsFor(locale: Locale = Locale.getDefault()): Words = if (locale.language == "ja") JA else EN
+
+/** ストアのページ。どこから来た人かを Play の集計で見分けられるよう、印（utm_source）だけ付ける */
+const val SHARE_URL = "https://play.google.com/store/apps/details?id=blue.application.check&referrer=utm_source%3Dapp_share"
+
+/** ヒンディー語の紹介文（画面は英語のまま、友だちに送る文だけスマホの言語に合わせる） */
+private const val SHARE_TEXT_HI =
+    "App Check: आपके फ़ोन के ऐप्स को ट्रैफ़िक लाइट के रंगों में दिखाता है। जो ऐप्स आप इस्तेमाल नहीं करते या जिन्हें इंस्टॉल करना याद नहीं, वे तुरंत दिख जाते हैं।"
+
+/** 友だちに送る紹介文。スマホの言語に合わせる */
+fun shareTextFor(locale: Locale = Locale.getDefault()): String = when (locale.language) {
+    "ja" -> JA.shareText
+    "hi" -> SHARE_TEXT_HI
+    else -> EN.shareText
+}

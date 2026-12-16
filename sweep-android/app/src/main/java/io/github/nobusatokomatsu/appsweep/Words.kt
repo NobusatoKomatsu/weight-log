@@ -68,6 +68,13 @@ class Words(
     val resultMore: (Int) -> String,
     val resultBack: String,
     val adLabel: String,
+    // 友だちに教える
+    val shareApp: String,
+    val shareTitle: String,
+    val shareText: String,
+    /** あと何回で広告が消えるか（0 は、もう消えている） */
+    val shareNote: (left: Int) -> String,
+    val shareThanks: String,
 )
 
 val JA = Words(
@@ -133,6 +140,14 @@ val JA = Words(
     resultMore = { n -> "ほか ${n}個" },
     resultBack = "一覧にもどる",
     adLabel = "広告",
+    shareApp = "友だちに教える",
+    shareTitle = "「アプリ一掃」を送る",
+    shareText = "いらないアプリのチェックを外して、まとめて削除できるアプリ「アプリ一掃」。使っていないアプリがひと目でわかります。",
+    shareNote = { n ->
+        if (n > 0) "あと${n}回「友だちに教える」を使うと、広告が消えます"
+        else "シェアありがとうございます。広告なしで使えます"
+    },
+    shareThanks = "シェアありがとうございます。広告を消しました",
 )
 
 val EN = Words(
@@ -198,7 +213,32 @@ val EN = Words(
     resultMore = { n -> "and $n more" },
     resultBack = "Back to the list",
     adLabel = "Advertisement",
+    shareApp = "Tell a friend",
+    shareTitle = "Share App Sweep",
+    shareText = "App Sweep: untick the apps you don't need and uninstall them in one go. It also shows which ones you no longer use.",
+    shareNote = { n ->
+        when (n) {
+            0 -> "Thanks for sharing. The ads are off."
+            1 -> "Share 1 more time to turn off the ads"
+            else -> "Share $n more times to turn off the ads"
+        }
+    },
+    shareThanks = "Thanks for sharing! The ads are now off.",
 )
 
 /** スマホの言語に合わせた文言 */
 fun wordsFor(locale: Locale = Locale.getDefault()): Words = if (locale.language == "ja") JA else EN
+
+/** ストアのページ。どこから来た人かを Play の集計で見分けられるよう、印（utm_source）だけ付ける */
+const val SHARE_URL = "https://play.google.com/store/apps/details?id=sucks.applications.sweep&referrer=utm_source%3Dapp_share"
+
+/** ヒンディー語の紹介文（画面は英語のまま、友だちに送る文だけスマホの言語に合わせる） */
+private const val SHARE_TEXT_HI =
+    "App Sweep: जिन ऐप्स की ज़रूरत नहीं, उनसे टिक हटाइए और उन्हें एक साथ अनइंस्टॉल कीजिए। यह भी दिखता है कि कौन-से ऐप्स अब इस्तेमाल नहीं होते।"
+
+/** 友だちに送る紹介文。スマホの言語に合わせる */
+fun shareTextFor(locale: Locale = Locale.getDefault()): String = when (locale.language) {
+    "ja" -> JA.shareText
+    "hi" -> SHARE_TEXT_HI
+    else -> EN.shareText
+}
