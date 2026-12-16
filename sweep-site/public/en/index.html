@@ -100,6 +100,62 @@
   <p class="lead">Everything stays unless you untick it. Review the list, then uninstall in one go.</p>
   <div class="badges"><span class="badge">Android 9+</span><span class="badge">Free (with ads)</span><span class="badge">Available on Google Play</span></div>
   <p class="cta"><a href="https://play.google.com/store/apps/details?id=sucks.applications.sweep&hl=en">Get it on Google Play</a></p>
+  <style>
+  .share { margin: 18px auto 0; }
+  .share .share-title { margin: 0 0 4px; font-size: .9rem; font-weight: 700; }
+  .share .share-row { display: block; margin: 0 -2px; }
+  .share .share-btn { display: inline-flex; align-items: center; min-height: 40px; margin: 4px 2px; padding: 8px 16px; border: 0; border-radius: 999px; font-family: inherit; font-size: .9rem; font-weight: 700; line-height: 1.2; text-decoration: none; cursor: pointer; background: #E4E7EB; color: #0B0B0B; }
+  .share .share-btn[hidden] { display: none; }
+  .share .s-line { background: #06C755; color: #0B0B0B; }
+  .share .s-whatsapp { background: #25D366; color: #0B0B0B; }
+  .share .s-telegram { background: #229ED9; color: #0B0B0B; }
+  .share .s-facebook { background: #1877F2; color: #fff; }
+  .share .s-x { background: #000; color: #fff; box-shadow: inset 0 0 0 1px #6B7280; }
+  </style>
+  <div class="share" id="share">
+    <p class="share-title">Tell a friend</p>
+    <div class="share-row">
+      <a class="share-btn s-whatsapp" data-app="whatsapp" href="https://wa.me/?text=App%20Sweep%3A%20untick%20the%20apps%20you%20don%27t%20need%20and%20uninstall%20them%20in%20one%20go.%20It%20also%20shows%20which%20ones%20you%20no%20longer%20use.%0Ahttps%3A%2F%2Fapplications.sucks%2Fen%2F%3Futm_source%3Dshare%26utm_campaign%3Dwhatsapp" target="_blank" rel="noopener">WhatsApp</a>
+      <a class="share-btn s-telegram" data-app="telegram" href="https://t.me/share/url?url=https%3A%2F%2Fapplications.sucks%2Fen%2F%3Futm_source%3Dshare%26utm_campaign%3Dtelegram&amp;text=App%20Sweep%3A%20untick%20the%20apps%20you%20don%27t%20need%20and%20uninstall%20them%20in%20one%20go.%20It%20also%20shows%20which%20ones%20you%20no%20longer%20use." target="_blank" rel="noopener">Telegram</a>
+      <a class="share-btn s-facebook" data-app="facebook" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fapplications.sucks%2Fen%2F%3Futm_source%3Dshare%26utm_campaign%3Dfacebook" target="_blank" rel="noopener">Facebook</a>
+      <a class="share-btn s-x" data-app="x" href="https://x.com/intent/post?text=App%20Sweep%3A%20untick%20the%20apps%20you%20don%27t%20need%20and%20uninstall%20them%20in%20one%20go.%20It%20also%20shows%20which%20ones%20you%20no%20longer%20use.&amp;url=https%3A%2F%2Fapplications.sucks%2Fen%2F%3Futm_source%3Dshare%26utm_campaign%3Dx" target="_blank" rel="noopener">X</a>
+      <a class="share-btn s-sms" data-app="sms" href="sms:?&amp;body=App%20Sweep%3A%20untick%20the%20apps%20you%20don%27t%20need%20and%20uninstall%20them%20in%20one%20go.%20It%20also%20shows%20which%20ones%20you%20no%20longer%20use.%0Ahttps%3A%2F%2Fapplications.sucks%2Fen%2F%3Futm_source%3Dshare%26utm_campaign%3Dsms">SMS</a>
+      <a class="share-btn s-mail" data-app="mail" href="mailto:?subject=App%20Sweep%20%E2%80%94%20sweep%20away%20the%20apps%20you%20don%27t%20need&amp;body=App%20Sweep%3A%20untick%20the%20apps%20you%20don%27t%20need%20and%20uninstall%20them%20in%20one%20go.%20It%20also%20shows%20which%20ones%20you%20no%20longer%20use.%0Ahttps%3A%2F%2Fapplications.sucks%2Fen%2F%3Futm_source%3Dshare%26utm_campaign%3Dmail">Email</a>
+      <a class="share-btn s-line" data-app="line" href="https://line.me/R/share?text=App%20Sweep%3A%20untick%20the%20apps%20you%20don%27t%20need%20and%20uninstall%20them%20in%20one%20go.%20It%20also%20shows%20which%20ones%20you%20no%20longer%20use.%0Ahttps%3A%2F%2Fapplications.sucks%2Fen%2F%3Futm_source%3Dshare%26utm_campaign%3Dline" target="_blank" rel="noopener" hidden>LINE</a>
+      <button type="button" class="share-btn s-native" hidden>More apps</button>
+      <button type="button" class="share-btn s-copy" data-done="Copied">Copy link</button>
+    </div>
+  </div>
+  <script>
+  /* Tell a friend. v2 (2026-12-16). Puts the app people use in their region first. No cookies, no storage, sends nothing by itself. */
+  (function () {
+    var box = document.getElementById('share'), row = box.querySelector('.share-row');
+    var d = {"title": "App Sweep — sweep away the apps you don't need", "text": "App Sweep: untick the apps you don't need and uninstall them in one go. It also shows which ones you no longer use.", "url": "https://applications.sucks/en/?utm_source=share&utm_campaign="};
+    function pick(k) { return row.querySelector('.s-' + k); }
+    function first(k) { var b = pick(k); if (b) { b.hidden = false; row.insertBefore(b, row.firstChild); } }
+    function log(k) { if (typeof track === 'function') track('share', { method: k, content_type: 'site' }); }
+    var native = pick('native'), copy = pick('copy');
+    if (navigator.share) {
+      native.hidden = false;
+      native.onclick = function () { log('native'); navigator.share({ title: d.title, text: d.text, url: d.url + 'more' }).catch(function () {}); };
+    }
+    copy.onclick = function () {
+      navigator.clipboard.writeText(d.url + 'copy').then(function () {
+        log('copy');
+        var o = copy.textContent; copy.textContent = copy.getAttribute('data-done');
+        setTimeout(function () { copy.textContent = o; }, 2000);
+      });
+    };
+    row.addEventListener('click', function (e) { var a = e.target.closest('a[data-app]'); if (a) log(a.getAttribute('data-app')); });
+    if (document.documentElement.lang === 'en') {
+      var z = '';
+      try { z = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+      if (/^Asia\/(Tokyo|Bangkok|Taipei)$/.test(z)) first('line');
+      else if (/^(America\/(New_York|Detroit|Chicago|Denver|Boise|Phoenix|Los_Angeles|Anchorage|Juneau|Toronto|Vancouver|Edmonton|Winnipeg|Halifax|Regina|St_Johns|(Indiana|Kentucky|North_Dakota)\/.+)|Pacific\/Honolulu)$/.test(z)) first('sms');
+      else if (/^Asia\/(Seoul|Ho_Chi_Minh|Saigon)$/.test(z) && navigator.share) first('native');
+    }
+  })();
+  </script>
 </section>
 
 <main>
