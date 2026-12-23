@@ -524,10 +524,10 @@ class MainActivity : ComponentActivity() {
         Toast.makeText(this, w.shareThanks, Toast.LENGTH_LONG).show()
     }
 
-    /** 「メモる」の紹介を出すか決める。入れている人と、広告を消した人には出さない */
+    /** 「メモる」の紹介を出すか決める。入れている人には出さない（広告を消した人にも、この1行は出す） */
     private fun showMemoruIfNew() {
         if (hasMemoru(this)) hadMemoru = true
-        memoruLink?.visibility = if (hadMemoru || shares.adFree) View.GONE else View.VISIBLE
+        memoruLink?.visibility = if (hadMemoru) View.GONE else View.VISIBLE
     }
 
     /**
